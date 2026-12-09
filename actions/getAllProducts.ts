@@ -1,23 +1,22 @@
 import { db } from "@/config/db.config";
-import { ProductWithExtras, exclude } from "@/types";
-import { User } from "@prisma/client";
-import { unstable_noStore as noStore } from "next/cache";
+import { products } from "@/db/schema";
+import { ProductWithExtras, User, exclude } from "@/types";
+import { desc, eq } from "drizzle-orm";
 
 export const getAllProducts = async (): Promise<ProductWithExtras[] | null> => {
-	noStore();
 
 	try {
-		const products = await db.product.findMany({
-			where: { isActive: true },
-			orderBy: { createdAt: "desc" },
-			include: {
+		const productList = await db.query.products.findMany({
+			where: eq(products.isActive, true),
+			orderBy: [desc(products.createdAt)],
+			with: {
 				user: true,
 				medias: true,
 			},
 		});
 
-		if (!products) return [];
-		const plainProducts = products.map((product) => {
+		if (!productList) return [];
+		const plainProducts = productList.map((product) => {
 			if (product.user !== null) {
 				const userWithoutSensitiveFields = exclude<
 					User,

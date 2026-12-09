@@ -1,5 +1,6 @@
 import getCurrentUser from "@/actions/getCurrentUser";
 import { db } from "@/config/db.config";
+import { customers, users } from "@/db/schema";
 import { SKUGenerator } from "@/config/sku";
 import { CustomError } from "@/lib/backend/errors";
 import {
@@ -12,7 +13,7 @@ import {
 import { CustomerSchema, CustomerSchemaInfer } from "@/lib/validators/customer";
 import { ProductSchema, ProductSchemaInfer } from "@/lib/validators/product";
 import { ApiResponse } from "@/types";
-import { ProductType } from "@prisma/client";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import slugify from "slugify";
 import { ZodError } from "zod";
@@ -26,8 +27,8 @@ export async function POST(req: NextRequest) {
 		}
 
 		// 2. Authorization check
-		const user = await db.user.findFirst({
-			where: { email: session.email },
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, session.email as string),
 		});
 
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
@@ -51,8 +52,9 @@ export async function POST(req: NextRequest) {
 		}
 		const formattedName = trimAndLowercase(validatedData.data.name);
 		const formattedEmail = normalizeEmail(validatedData.data.email);
-		const customerNameExist = await db.customer.findFirst({
-			where: { name: formattedName },
+		const customerNameExist = await db.query.customers.findFirst({
+			where: eq(customers.name, formattedName),
+			columns: { id: true },
 		});
 		if (customerNameExist) {
 			return handlerNativeResponse(
@@ -65,8 +67,9 @@ export async function POST(req: NextRequest) {
 				400
 			);
 		}
-		const customerEmailExist = await db.customer.findFirst({
-			where: { email: formattedEmail },
+		const customerEmailExist = await db.query.customers.findFirst({
+			where: eq(customers.email, formattedEmail),
+			columns: { id: true },
 		});
 		if (customerEmailExist) {
 			return handlerNativeResponse(
@@ -80,8 +83,9 @@ export async function POST(req: NextRequest) {
 			);
 		}
 		const customerCode = `CUST-${generateCryptoString(5)}`;
-		const customer = await db.customer.create({
-			data: {
+		const [customer] = await db
+			.insert(customers)
+			.values({
 				code: customerCode,
 				name: validatedData.data.name,
 				email: validatedData.data.email,
@@ -89,8 +93,8 @@ export async function POST(req: NextRequest) {
 				address: validatedData.data.address,
 				taxId: "",
 				businessName: validatedData.data.businessName,
-			},
-		});
+			})
+			.returning({ id: customers.id });
 
 		const response: ApiResponse = {
 			success: true,

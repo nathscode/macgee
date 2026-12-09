@@ -1,347 +1,358 @@
-import Image from "next/image";
+import Reveal from "@/components/motion/reveal";
 import PageWrapper from "@/components/layout/page-wrapper";
 import Wrapper from "@/components/layout/wrapper";
+import SmartImage from "@/components/ui/smart-image";
+import { CONTACT } from "@/lib/site-contact";
+import {
+	ArrowUpRight,
+	Compass,
+	Globe2,
+	PackageCheck,
+	Search,
+	Target,
+	Truck,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+	title: "About us | MacGee Trucks and Equipment",
+	description:
+		"MacGee Trucks and Equipment has supplied new and used earthmoving machinery, trucks and parts in Nigeria since 2007.",
+};
+
+const MILESTONES = [
+	{
+		year: "2007",
+		title: "Founded as Macid Autos and Equipment",
+		text: "Registered with the Corporate Affairs Commission to meet the import and supply needs of the Nigerian market.",
+	},
+	{
+		year: "2020",
+		title: "Rebranded as MacGee Trucks and Equipment",
+		text: "Re-engineered and incorporated to become a service leader in the auto and equipment supply chain.",
+	},
+	{
+		year: "Today",
+		title: "Warri headquarters and a US office",
+		text: "Headquartered in Warri, Delta State, with a US office in Columbia, Maryland.",
+	},
+];
+
+const STATS = [
+	{ value: "17+", label: "Years in business" },
+	{ value: "2,000+", label: "Trucks and parts sold" },
+	{ value: "3,000+", label: "Equipment sold" },
+	{ value: "200+", label: "Satisfied customers" },
+];
+
+const SERVICES = [
+	{
+		icon: Truck,
+		title: "Buying, selling, importing and exporting",
+		text: "Excavators, wheel loaders, crawlers, dozers, loaders, backhoes, track loaders, graders, compactors and heavy lift equipment.",
+	},
+	{
+		icon: PackageCheck,
+		title: "Genuine parts",
+		text: "New and refurbished parts for the machines we sell and the fleets our clients already run.",
+	},
+	{
+		icon: Globe2,
+		title: "Domestic and international logistics",
+		text: "We help clients move equipment from manufacturers including Caterpillar, Mack, Volvo, Bobcat, Dynapac, Bomag, PAI, Mitsubishi Electric, Toshiba, General Electric, JCB and John Deere.",
+	},
+	{
+		icon: Search,
+		title: "On-site inspections worldwide",
+		text: "We travel to inspect and purchase the highest-quality equipment at the best price for our customers.",
+	},
+];
+
+function SectionHeading({
+	title,
+	text,
+	tone = "light",
+}: {
+	title: string;
+	text?: string;
+	tone?: "light" | "dark";
+}) {
+	return (
+		<Reveal>
+			<h2
+				className={`m-0 text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl ${
+					tone === "dark" ? "text-white" : "text-[#0e132a]"
+				}`}
+			>
+				{title}
+			</h2>
+			{text ? (
+				<p
+					className={`m-0 mt-4 max-w-xl text-base font-normal leading-7 ${
+						tone === "dark" ? "text-[#b9c0d9]" : "text-neutral-600"
+					}`}
+				>
+					{text}
+				</p>
+			) : null}
+		</Reveal>
+	);
+}
 
 function About() {
 	return (
 		<Wrapper>
-			<PageWrapper page="About" path="/about">
-				<div className="bg-[#252323]">
+			<PageWrapper
+				page="About us"
+				path="/about"
+				description="An equipment solution company supplying earthmoving machinery, trucks and parts since 2007."
+			>
+				{/* Who we are */}
+				<section className="bg-white py-20 sm:py-28">
+					<div className="content-wrapper grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+						<div>
+							<SectionHeading title="Performance, availability and your needs come first" />
+							<Reveal delay={80}>
+								<p className="m-0 mt-6 text-base font-normal leading-8 text-neutral-600">
+									MacGee Trucks and Equipment was founded with the belief that
+									performance, availability, and meeting our customers&rsquo;
+									needs are paramount to our business. We maintain a commitment
+									to technological innovation to retain our leadership in a
+									highly competitive global marketplace.
+								</p>
+								<p className="m-0 mt-4 text-base font-normal leading-8 text-neutral-600">
+									Our customers expect high-class power machinery and equipment
+									that provides unique capabilities, meets exacting
+									specifications, and performs with reliable precision. We steer
+									them toward the product configuration that fits their specific
+									needs.
+								</p>
+							</Reveal>
+						</div>
+						<Reveal delay={120}>
+							<SmartImage
+								src="/assets/images/optimized/about-hero.webp"
+								alt="Caterpillar excavator ready for delivery"
+								fill
+								sizes="(min-width: 1024px) 560px, 100vw"
+								wrapperClassName="aspect-[4/3] w-full rounded-3xl lg:aspect-[5/4]"
+								className="object-cover"
+							/>
+						</Reveal>
+					</div>
+
+					{/* Stats */}
+					<div className="content-wrapper mt-16 sm:mt-20">
+						<Reveal>
+							<dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-200 lg:grid-cols-4">
+								{STATS.map((stat) => (
+									<div
+										key={stat.label}
+										className="flex flex-col-reverse justify-end bg-white p-6 sm:p-8"
+									>
+										<dt className="mt-2 text-sm font-normal text-neutral-500">
+											{stat.label}
+										</dt>
+										<dd className="m-0 text-3xl font-bold tabular-nums tracking-tight text-[#0e132a] sm:text-5xl">
+											{stat.value}
+										</dd>
+									</div>
+								))}
+							</dl>
+						</Reveal>
+					</div>
+				</section>
+
+				{/* Our story */}
+				<section className="bg-[#0e132a] py-20 sm:py-28">
 					<div className="content-wrapper">
-						<section className="pager-body">
-							<div className="pager-body__inner">
-								<div className="pager-body__content">
-									<h2 className="!text-white">Introduction</h2>
-									<p className="!text-slate-300">
-										The growing trends of digital transformation and industry
-										machinery mark a significant change in how we work and
-										engage with our customers. These emerging technologies
-										provide advanced and disruptive industrial equipment
-										solutions that support the creation,production, and delivery
-										of sophisticated and efficient machinery, equipment, and
-										components.
-										<br /> <br />
-										MacGee Trucks and Equipment is an Equipment Solution Company
-										registered with the Corporate Affairs Commission in the year
-										2007 as Macid Autos and Equipment and rebranded as MacGee
-										Trucks and Equipment in 2020, with headquarters located in
-										Warri,Delta State, and a USA office situated at 5764 Steven
-										Forest Road 424, Columbia, MD, 21045.
+						<SectionHeading
+							tone="dark"
+							title="Our story"
+							text="From an import business in 2007 to an equipment partner for construction, oil and gas and logistics teams."
+						/>
+						<ol className="m-0 mt-14 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-8">
+							{MILESTONES.map((milestone, index) => (
+								<Reveal
+									as="li"
+									key={milestone.year}
+									delay={index * 100}
+									className="border-t border-white/15 pt-6"
+								>
+									<p className="m-0 text-4xl font-bold tabular-nums tracking-tight text-brand">
+										{milestone.year}
 									</p>
-								</div>
-								<div className="pager-body__visual">
-									<Image
-										className="rounded-tr-[50px]"
-										src="/assets/images/hero/about-hero.jpg"
-										width={500}
-										height={400}
-										alt=""
-									/>
-								</div>
-							</div>
-						</section>
-					</div>
-				</div>
-				<div className="bg-white">
-					<div className="content-wrapper">
-						<section className="pager-body">
-							<h1 className="mb-5 text-5xl font-semibold text-gray-800 uppercase">
-								About <span className="italic underline text-brand">Us</span>
-							</h1>
-							<div className="flex flex-col items-start justify-start gap-5 lg:flex-row">
-								<div className="flex w-full sm:hidden sm:w-1/2">
-									<Image
-										className=""
-										src="/assets/images/about/about-1.png"
-										width={500}
-										height={180}
-										alt=""
-									/>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<div className="flex items-center justify-center w-16 h-16 text-white rounded-full bg-brand">
-										<span className="text-2xl text-center">01</span>
-									</div>
-									<div className="flex flex-col pl-0 mt-3 sm:mt-4 sm:pl-16">
-										<p className="text-gray-800 font-normal text-[15px] leading-6">
-											MacGee Trucks and Equipment Was founded with the belief
-											that performance, availability, and meeting our
-											customers&lsquo; needs are paramount to our business.
-											MacGee maintains a commitment to technological innovation
-											to retain its leadership in a highly competitive global
-											marketplace.
-										</p>
-									</div>
-								</div>
-								<div className="hidden w-full sm:flex sm:w-1/2">
-									<Image
-										className=""
-										src="/assets/images/about/about-1.png"
-										width={"500"}
-										height={"180"}
-										alt=""
-									/>
-								</div>
-							</div>
-							<div className="flex flex-col items-start justify-start gap-5 my-10 lg:flex-row">
-								<div className="w-full sm:w-1/2">
-									<Image
-										className=""
-										src="/assets/images/about/about-2.png"
-										width={"500"}
-										height={"180"}
-										alt=""
-									/>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<div className="flex items-center justify-center w-16 h-16 text-white rounded-full bg-brand">
-										<span className="text-2xl text-center">02</span>
-									</div>
-									<div className="flex flex-col pl-0 mt-3 sm:mt-0 sm:pl-16">
-										<p className="text-gray-800 font-normal text-[15px] leading-6">
-											Our customers expect high-class power machinery and
-											equipment that provides unique capabilities, meets
-											exacting specifications, and performs with reliable
-											precision. We can steer our customers toward optimal
-											product configurations that meet their specific needs and
-											fall within the scope of your production capabilities.
-										</p>
-									</div>
-								</div>
-							</div>
-						</section>
-					</div>
-				</div>
-				<div className="bg-[#252323]">
-					<div className="content-wrapper">
-						<section className="pager-body">
-							<div className="flex flex-col items-start justify-start gap-5 my-10 lg:flex-row">
-								<div className="w-full sm:w-1/2">
-									<Image
-										className="w-full"
-										src="/assets/images/about/mission.png"
-										width={"500"}
-										height={"250"}
-										alt=""
-									/>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<div className="flex justify-start">
-										<div className="flex justify-center items-center relative px-5 py-5 h-[70px] text-white bg-brand">
-											<span className="text-2xl text-center">01</span>
-										</div>
-										<div className="flex flex-col mt-0 ml-5">
-											<h2 className="mb-0 text-2xl text-white uppercase">
-												vision
-											</h2>
-											<p className="text-slate-300 mt-2 font-normal text-[15px] leading-6">
-												Our vision is to be a leading global equipment supplier
-												committed to enhancing our services and products.
-											</p>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div className="flex flex-col items-start justify-start gap-5 my-10 lg:flex-row">
-								<div className="flex-col hidden w-full sm:w-1/2 sm:flex">
-									<h1 className="text-5xl font-semibold text-white uppercase">
-										Vision
-									</h1>
-									<h1 className="text-5xl italic font-semibold underline uppercase text-brand">
-										mission
-									</h1>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<div className="flex justify-start">
-										<div className="inline-flex justify-center  px-5 py-5 h-[70px] relative items-center text-white bg-brand">
-											<span className="text-2xl text-center ">02</span>
-										</div>
-										<div className="flex flex-col mt-0 ml-5">
-											<h2 className="mb-0 text-2xl text-white uppercase">
-												mission
-											</h2>
-											<p className="text-slate-300 mt-2 font-normal text-[15px] leading-6">
-												To be acknowledged as the top supplier of high-quality
-												new and used equipment, parts, and service support to
-												the earth-moving business globally.
-											</p>
-										</div>
-									</div>
-								</div>
-							</div>
-						</section>
-					</div>
-				</div>
-				<div className="bg-white">
-					<div className="content-wrapper">
-						<section className="pager-body">
-							<h1 className="text-5xl font-semibold text-gray-800 uppercase">
-								product and{" "}
-								<span className="italic underline text-brand">services</span>
-							</h1>
-							<div className="flex flex-col items-start justify-start gap-5 lg:flex-row">
-								<div className="w-full sm:w-3/5">
-									<div className="flex flex-col mt-5">
-										<p className="text-base font-semibold text-gray-900">
-											MacGee provides a comprehensive range of services;
-										</p>
-										<ul className=" pl-5 my-4 text-gray-800 font-normal text-[15px] leading-6">
-											<li className="mb-3 list-disc">
-												MacGee Trucks and Equipment specializes in buying,
-												selling, importing, and exporting excavators, wheel
-												loaders, crawlers, dozers, loaders, back holes, track
-												loaders, graders, compactors, and heavy lift equipment.
-											</li>
-											<li className="mb-3 list-disc">
-												We also sell genuine parts, both new and refurbished.
-											</li>
-											<li className="mb-3 list-disc">
-												We provide a wide range of different types of equipment
-												from various manufacturers,including Caterpillar, Mack,
-												Volvo, Bobcat, Dynapac, Bomag, PAI, Mitsubishi
-												Electric,Toshiba, General Electric, JCB, and John Deere.
-												Additionally, we help our clients with their domestic
-												and international logistics.
-											</li>
-											<li className="mb-3 list-disc">
-												We travel worldwide to conduct on-site inspections and
-												purchase the highest-quality, cheapest equipment to
-												provide to cherished consumers.
-											</li>
-										</ul>
-										<p className="text-base font-semibold text-gray-900">
-											Our sales consultants consistently show their excellence
-											in customer care by going above and beyond to ensure all
-											needs and expectations are met. They are efficient from
-											the first point of contact, providing a positive customer
-											experience and monitoring service delivery standards.
-										</p>
-									</div>
-								</div>
-								<div className="w-full sm:w-2/5">
-									<Image
-										className=""
-										src="/assets/images/about/product.png"
-										width={"500"}
-										height={"500"}
-										alt=""
-									/>
-								</div>
-							</div>
-						</section>
-					</div>
-				</div>
-				<div className="bg-[#252323]">
-					<div className="content-wrapper">
-						<section className="pager-body">
-							<div className="flex flex-col items-start justify-start gap-5 my-10 lg:flex-row">
-								<div className="w-full sm:w-1/2">
-									<Image
-										className="w-full h-full"
-										src="/assets/images/about/metrics.png"
-										width={"500"}
-										height={"250"}
-										alt=""
-									/>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<h2 className="!text-brand text-3xl  sm:text-5xl font-bold">
-										17 YEARS STILL GROWING
-									</h2>
-									<div className="flex flex-wrap justify-start gap-4 mt-10">
-										<div className="flex flex-col w-full sm:w-[30%] justify-between p-5 border  rounded bg-white/20">
-											<h4 className="m-0 text-4xl font-semibold text-white">
-												2000+
-											</h4>
-											<p className="mt-1 font-normal uppercase text-slate-300">
-												Trucks and parts sold
-											</p>
-										</div>
-										<div className="flex flex-col w-full sm:w-[30%] justify-between p-5 border  rounded bg-white/20">
-											<h4 className="m-0 text-4xl font-semibold text-white">
-												3000+
-											</h4>
-											<p className="mt-1 font-normal uppercase text-slate-300">
-												Equipments sold
-											</p>
-										</div>
-										<div className="flex flex-col w-full sm:w-[30%] justify-between p-5 border  rounded bg-white/20">
-											<h4 className="m-0 text-4xl font-semibold text-white">
-												200+
-											</h4>
-											<p className="mt-1 font-normal uppercase text-slate-300">
-												Satisfied customers
-											</p>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div className="flex flex-col items-center justify-center gap-5 my-10 lg:flex-row">
-								<div className="block w-full sm:hidden sm:w-1/2">
-									<Image
-										className="w-full h-full rounded-lg"
-										src="/assets/images/about/ceo.jpg"
-										width={"500"}
-										height={"350"}
-										alt=""
-									/>
-								</div>
-								<div className="w-full sm:w-1/2">
-									<h2 className="!text-white text-3xl uppercase  sm:text-5xl font-bold">
-										CEO&lsquo;S CORNER
-									</h2>
-									<h3 className="my-1 text-lg font-semibold text-slate-100">
-										Mr. Mark Aghogho Rhima
-										<br />
-										Chief Executive Officer
+									<h3 className="m-0 mt-4 text-lg font-semibold leading-snug text-white">
+										{milestone.title}
 									</h3>
-									<p className="text-slate-300 mt-2 font-normal text-[14px] leading-6">
-										Mr. Mark is an expert in supply chain management with
-										knowledge of procuring vehicles, trucks,equipment, and
-										logistics. In Nigeria, Mr. Mark graduated with a Bachelor of
-										Business Administration from the University of Lagos. Before
-										relocating to the United States to pursue his lifetime
-										enthusiasm to learn and build industrial skills in the
-										vehicle and equipment supply chain business, he worked as a
-										sales executive and security officer at SELCO Building
-										Material Company in Manchester, United Kingdom, between 2002
-										and 2007. He started his business journey into the
-										automotive sector with Bill Lyons Crushers Incorporated, New
-										Haven, New York,to realize his entrepreneurial aspirations.
-										There, he gained and honed substantial industry knowledge in
-										the sales, repair, and maintenance of trucks, heavy-duty
-										machinery, and earth-moving machinery.
+									<p className="m-0 mt-2 text-sm font-normal leading-6 text-[#b9c0d9]">
+										{milestone.text}
 									</p>
-									<p className="text-slate-300 mt-2 font-normal text-[14px] leading-6">
-										To meet the import and supply needs of the Nigerian market,
-										he established MACID Autos and Equipment Company in 2007.
-										MACID Autos and Equipment was re-engineered, renamed, and
-										incorporated as MacGee Trucks and Equipment to achieve
-										Mark&lsquo;s goals of being a service leader in the auto and
-										equipment supply chain in Nigeria, to meet the growing needs
-										of his customers and clients in the oil and gas industry,
-										and to increase strategic partnerships with significant
-										dealers worldwide. Cat, Mack, Caledonia Diesel, Leon
-										Equipment, Weaco, Fiori,Cummins Diesel, 3fold Trucks &
-										Equipment, Pete Global Heavy Equipment, Thompson Pumps,GE,
-										Mitsubishi Electric, Toshiba, Shelton Motors, UK, and Thermo
-										Chill, South Africa, are just a few of the companies that
-										MacGee is a significant partner with.
-									</p>
-								</div>
-								<div className="hidden w-full sm:block sm:w-1/2">
-									<Image
-										className="w-full h-full rounded-lg"
-										src="/assets/images/about/ceo.jpg"
-										width={"500"}
-										height={"350"}
-										alt=""
-									/>
-								</div>
-							</div>
-						</section>
+								</Reveal>
+							))}
+						</ol>
 					</div>
-				</div>
+				</section>
+
+				{/* Vision and mission */}
+				<section className="bg-[#f4f5f7] py-20 sm:py-28">
+					<div className="content-wrapper grid gap-6 md:grid-cols-2">
+						<Reveal className="rounded-3xl bg-white p-8 sm:p-10">
+							<span className="grid h-12 w-12 place-items-center rounded-full bg-[#0e132a] text-white">
+								<Compass className="h-5 w-5" />
+							</span>
+							<h2 className="m-0 mt-8 text-2xl font-bold text-[#0e132a] sm:text-3xl">
+								Our vision
+							</h2>
+							<p className="m-0 mt-3 text-base font-normal leading-7 text-neutral-600">
+								To be a leading global equipment supplier committed to enhancing
+								our services and products.
+							</p>
+						</Reveal>
+						<Reveal delay={100} className="rounded-3xl bg-brand p-8 text-white sm:p-10">
+							<span className="grid h-12 w-12 place-items-center rounded-full bg-white text-brand">
+								<Target className="h-5 w-5" />
+							</span>
+							<h2 className="m-0 mt-8 text-2xl font-bold text-white sm:text-3xl">
+								Our mission
+							</h2>
+							<p className="m-0 mt-3 text-base font-normal leading-7 text-white/90">
+								To be acknowledged as the top supplier of high-quality new and
+								used equipment, parts, and service support to the earth-moving
+								business globally.
+							</p>
+						</Reveal>
+					</div>
+				</section>
+
+				{/* What we do */}
+				<section className="bg-white py-20 sm:py-28">
+					<div className="content-wrapper grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+						<div className="lg:sticky lg:top-28 lg:self-start">
+							<SectionHeading
+								title="Products and services"
+								text="A comprehensive range of services, backed by sales consultants who stay with you from the first call to delivery."
+							/>
+							<Reveal delay={80}>
+								<Link
+									href="/inventory"
+									className="group mt-8 inline-flex items-center gap-2 rounded-full bg-[#0e132a] px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.03] active:scale-95"
+								>
+									See what is in stock
+									<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+								</Link>
+							</Reveal>
+						</div>
+						<ul className="m-0 list-none divide-y divide-neutral-200 border-y border-neutral-200 p-0">
+							{SERVICES.map((service, index) => {
+								const Icon = service.icon;
+								return (
+									<Reveal
+										as="li"
+										key={service.title}
+										delay={index * 80}
+										className="flex gap-5 py-7"
+									>
+										<span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-neutral-100 text-brand">
+											<Icon className="h-5 w-5" />
+										</span>
+										<div>
+											<h3 className="m-0 text-lg font-semibold text-[#0e132a]">
+												{service.title}
+											</h3>
+											<p className="m-0 mt-2 text-sm font-normal leading-6 text-neutral-600">
+												{service.text}
+											</p>
+										</div>
+									</Reveal>
+								);
+							})}
+						</ul>
+					</div>
+				</section>
+
+				{/* CEO's corner */}
+				<section className="bg-[#0e132a] py-20 sm:py-28">
+					<div className="content-wrapper grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+						<Reveal className="lg:sticky lg:top-28">
+							<SmartImage
+								src="/assets/images/optimized/ceo.webp"
+								alt="Mark Aghogho Rhima, Chief Executive Officer of MacGee"
+								fill
+								tone="dark"
+								sizes="(min-width: 1024px) 480px, 100vw"
+								wrapperClassName="aspect-[4/3] w-full rounded-3xl"
+								className="object-cover"
+							/>
+							<div className="mt-5">
+								<p className="m-0 text-lg font-semibold text-white">
+									Mr. Mark Aghogho Rhima
+								</p>
+								<p className="m-0 text-sm font-normal text-[#b9c0d9]">
+									Chief Executive Officer
+								</p>
+							</div>
+						</Reveal>
+						<div>
+							<SectionHeading tone="dark" title="CEO's corner" />
+							<Reveal delay={80} className="mt-6 space-y-4">
+								<p className="m-0 text-base font-normal leading-8 text-[#c9cfe3]">
+									Mr. Mark is an expert in supply chain management with knowledge
+									of procuring vehicles, trucks, equipment, and logistics. He
+									graduated in Nigeria with a Bachelor of Business Administration
+									from the University of Lagos.
+								</p>
+								<p className="m-0 text-base font-normal leading-8 text-[#c9cfe3]">
+									Between 2002 and 2007 he worked as a sales executive and
+									security officer at SELCO Building Material Company in
+									Manchester, United Kingdom. He started his business journey in
+									the automotive sector with Bill Lyons Crushers Incorporated,
+									New Haven, New York, where he gained substantial knowledge in
+									the sales, repair, and maintenance of trucks, heavy-duty
+									machinery, and earth-moving machinery.
+								</p>
+								<p className="m-0 text-base font-normal leading-8 text-[#c9cfe3]">
+									To meet the import and supply needs of the Nigerian market, he
+									established MACID Autos and Equipment Company in 2007, later
+									re-engineered and incorporated as MacGee Trucks and Equipment
+									to serve the growing needs of clients in the oil and gas
+									industry and to deepen partnerships with dealers worldwide.
+								</p>
+								<p className="m-0 border-t border-white/10 pt-5 text-sm font-normal leading-7 text-[#b9c0d9]">
+									Partners include Cat, Mack, Caledonia Diesel, Leon Equipment,
+									Weaco, Fiori, Cummins Diesel, 3fold Trucks &amp; Equipment, Pete
+									Global Heavy Equipment, Thompson Pumps, GE, Mitsubishi
+									Electric, Toshiba, Shelton Motors (UK) and Thermo Chill (South
+									Africa).
+								</p>
+							</Reveal>
+						</div>
+					</div>
+				</section>
+
+				{/* Next step */}
+				<section className="bg-white py-16 sm:py-20">
+					<Reveal className="content-wrapper">
+						<div className="flex flex-col gap-6 rounded-3xl border border-neutral-200 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+							<div>
+								<h2 className="m-0 text-2xl font-bold text-[#0e132a] sm:text-3xl">
+									Ready to find your next machine?
+								</h2>
+								<p className="m-0 mt-2 text-base font-normal text-neutral-600">
+									Visit us at {CONTACT.address.line}, {CONTACT.address.city}.
+								</p>
+							</div>
+							<Link
+								href="/contact"
+								className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.03] active:scale-95"
+							>
+								Contact our team
+								<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+							</Link>
+						</div>
+					</Reveal>
+				</section>
 			</PageWrapper>
 		</Wrapper>
 	);

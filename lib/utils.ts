@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import moment from "moment";
@@ -38,7 +37,7 @@ export function generateRandomString(length: number): string {
 }
 
 export function formatPrice(
-	price: Prisma.Decimal | string,
+	price: string | number,
 	country?: string,
 	options: {
 		currency?: "NGN" | "USD" | "EUR" | "GBP" | "BDT";
@@ -115,7 +114,12 @@ export function formatterDate(date: Date) {
 export const compressImage = async (file: File): Promise<File> => {
 	return new Promise((resolve, reject) => {
 		new Compressor(file, {
-			quality: 0.6,
+			// Shrink before upload so slow connections send less. The server
+			// does the final resize/WebP encode (lib/backend/image.ts).
+			quality: 0.85,
+			maxWidth: 2400,
+			maxHeight: 2400,
+			convertSize: Infinity,
 			success(compressedBlob) {
 				const compressedFile = new File([compressedBlob], file.name, {
 					type: file.type,

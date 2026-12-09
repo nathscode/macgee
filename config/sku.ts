@@ -1,5 +1,7 @@
-import { ProductType } from "@prisma/client";
-import { db } from "./db.config";
+import { db } from "@/config/db.config";
+import { products } from "@/db/schema";
+import { ProductType } from "@/db/enums";
+import { count, eq } from "drizzle-orm";
 
 interface SKUConfig {
 	prefix: string;
@@ -82,17 +84,20 @@ export class SKUGenerator {
 	}
 
 	public async isSKUExists(sku: string): Promise<boolean> {
-		const product = await db.product.findUnique({
-			where: { sku },
+		const product = await db.query.products.findFirst({
+			where: eq(products.sku, sku),
+			columns: { id: true },
 		});
 		return !!product;
 	}
 
 	private async getProductTypeCount(productType: ProductType): Promise<number> {
 		try {
-			return await db.product.count({
-				where: { productType },
-			});
+			const [row] = await db
+				.select({ value: count() })
+				.from(products)
+				.where(eq(products.productType, productType));
+			return Number(row?.value ?? 0);
 		} catch (error) {
 			console.error("Error fetching product count:", error);
 			return 0;

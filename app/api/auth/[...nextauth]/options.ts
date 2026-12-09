@@ -1,6 +1,8 @@
 import { db } from "@/config/db.config";
+import { users } from "@/db/schema";
 import { stringifyObj } from "@/lib/utils";
 import { CustomSession, CustomUser } from "@/types";
+import { eq } from "drizzle-orm";
 import { AuthOptions, User } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -44,10 +46,11 @@ export const authOptions: AuthOptions = {
 				password: {},
 			},
 			async authorize(credentials, req) {
-				const user = await db.user.findUnique({
-					where: {
-						email: credentials?.email.toLowerCase(),
-					},
+				const user = await db.query.users.findFirst({
+					where: eq(
+						users.email,
+						credentials?.email?.toLowerCase() ?? ""
+					),
 				});
 
 				if (user) {

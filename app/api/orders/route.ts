@@ -1,5 +1,21 @@
 import getCurrentUser from "@/actions/getCurrentUser";
 import { db } from "@/config/db.config";
+import {
+	customers,
+	inventoryLogs,
+	orderItems,
+	orders,
+	payments,
+	products,
+	users,
+} from "@/db/schema";
+import {
+	InventoryLogType,
+	OrderStatus,
+	PaymentMethod,
+	PaymentStatus,
+	ProductType,
+} from "@/db/enums";
 import { CartItem } from "@/hooks/use-cart";
 import { getLogger } from "@/lib/backend/logger";
 import {
@@ -8,19 +24,14 @@ import {
 } from "@/lib/backend/utils";
 import { generateRandomString } from "@/lib/utils";
 import { OrderItemType } from "@/types";
-import {
-	InventoryLogType,
-	OrderStatus,
-	PaymentMethod,
-	PaymentStatus,
-	ProductType,
-} from "@prisma/client";
+import { eq, inArray, sql } from "drizzle-orm";
+import { invalidateProducts } from "@/lib/data/products";
 import { NextRequest } from "next/server";
 
 const logger = getLogger();
 
-// Set safe numeric limits based on Prisma decimal precision
-const MAX_DECIMAL_VALUE = 999999999999999999.99; // For precision 10, scale 2
+// Set safe numeric limits based on the numeric(20, 2) columns
+const MAX_DECIMAL_VALUE = 999999999999999999.99;
 const MIN_DECIMAL_VALUE = -999999999999999999.99;
 
 async function generateUniqueOrderNumberCode(): Promise<string> {
@@ -34,7 +45,12 @@ async function generateUniqueOrderNumberCode(): Promise<string> {
 		if (attempts >= maxAttempts) {
 			throw new Error("Failed to generate unique order number");
 		}
-	} while (await db.order.findFirst({ where: { orderNumber } }));
+	} while (
+		await db.query.orders.findFirst({
+			where: eq(orders.orderNumber, orderNumber),
+			columns: { id: true },
+		})
+	);
 
 	return orderNumber;
 }
@@ -99,10 +115,11 @@ export async function POST(req: NextRequest) {
 		}
 
 		// Check user authorization
-		const [user, customer] = await Promise.all([
-			db.user.findFirst({ where: { email: session.email } }),
-			db.customer.findFirst({ where: { id: customerId } }),
-		]);
+		// getCurrentUser() already returns the users row; no second lookup.
+		const user = session;
+		const customer = await db.query.customers.findFirst({
+			where: eq(customers.id, customerId),
+		});
 
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
 			return handlerNativeResponse(
@@ -138,62 +155,84 @@ export async function POST(req: NextRequest) {
 		const orderNumber = await generateUniqueOrderNumberCode();
 
 		// Create the order in a transaction
-		const result = await db.$transaction(async (prisma) => {
+		const result = await db.transaction(async (tx) => {
 			// Create the order
-			const newOrder = await prisma.order.create({
-				data: {
+			const [newOrder] = await tx
+				.insert(orders)
+				.values({
 					orderNumber,
 					status: OrderStatus.COMPLETED,
-					subtotal,
-					totalAmount,
-					customer: { connect: { id: customer.id } },
-					createdBy: { connect: { id: session.id } },
-					orderItems: {
-						create: allCartItems.map((orderItem) => ({
-							unitPrice: orderItem.price,
-							quantity: orderItem.quantity,
-							discount: 0, // Set default discount to avoid null
-							totalPrice: orderItem.price * orderItem.quantity,
-							product: { connect: { id: orderItem.productId } },
-						})),
-					},
-					payments: {
-						create: {
-							reference: referenceCode,
-							status: PaymentStatus.PENDING,
-							amount: totalAmount,
-							method: PaymentMethod.TRANSFER,
-						},
-					},
-				},
-				include: {
-					orderItems: true,
-				},
+					subtotal: subtotal.toFixed(2),
+					totalAmount: totalAmount.toFixed(2),
+					customerId: customer.id,
+					userId: session.id!,
+				})
+				.returning();
+
+			if (!newOrder) {
+				throw new Error("Failed to create order");
+			}
+
+			const createdOrderItems = await tx
+				.insert(orderItems)
+				.values(
+					allCartItems.map((orderItem) => ({
+						orderId: newOrder.id,
+						productId: orderItem.productId,
+						unitPrice: orderItem.price.toFixed(2),
+						quantity: orderItem.quantity,
+						discount: "0.00", // Set default discount to avoid null
+						totalPrice: (orderItem.price * orderItem.quantity).toFixed(2),
+					})),
+				)
+				.returning();
+
+			await tx.insert(payments).values({
+				orderId: newOrder.id,
+				reference: referenceCode,
+				status: PaymentStatus.PENDING,
+				amount: totalAmount.toFixed(2),
+				method: PaymentMethod.TRANSFER,
 			});
 
-			// Process inventory updates
-			await Promise.all(
-				allCartItems.map(async (orderItem) => {
-					await prisma.inventoryLog.create({
-						data: {
-							product: { connect: { id: orderItem.productId } },
-							quantity: -orderItem.quantity,
-							type: InventoryLogType.PURCHASE,
-							reference: newOrder.orderNumber,
-							createdBy: { connect: { id: user.id } },
-						},
-					});
-
-					await prisma.product.update({
-						where: { id: orderItem.productId },
-						data: { currentStock: { decrement: orderItem.quantity } },
-					});
-				})
+			// Inventory: one batched insert for the logs and one UPDATE for all
+			// stock changes, instead of two queries per cart item (N+1).
+			await tx.insert(inventoryLogs).values(
+				allCartItems.map((orderItem) => ({
+					productId: orderItem.productId,
+					quantity: -orderItem.quantity,
+					type: InventoryLogType.PURCHASE,
+					reference: newOrder.orderNumber,
+					userId: user.id,
+				}))
 			);
 
-			return newOrder;
+			const soldByProduct = new Map<string, number>();
+			for (const item of allCartItems) {
+				soldByProduct.set(
+					item.productId,
+					(soldByProduct.get(item.productId) ?? 0) + item.quantity
+				);
+			}
+			const soldIds = [...soldByProduct.keys()];
+			const soldCase = sql.join(
+				soldIds.map(
+					(id) => sql`when ${products.id} = ${id} then ${soldByProduct.get(id)!}::integer`
+				),
+				sql` `
+			);
+			await tx
+				.update(products)
+				.set({
+					currentStock: sql`${products.currentStock} - (case ${soldCase} else 0 end)`,
+				})
+				.where(inArray(products.id, soldIds));
+
+			return { ...newOrder, orderItems: createdOrderItems };
 		});
 
+		// Stock counts changed, so cached catalogue pages must refresh.
+		invalidateProducts();
 		return handlerNativeResponse(result, 200);
 	} catch (error: any) {
 		logger.error("ORDER CREATION ERROR", error);

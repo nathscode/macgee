@@ -1,7 +1,10 @@
 import Accordion from "@/components/accordion";
 import Banner from "@/components/banner";
 import Gallery from "@/components/gallery";
-import Inventory from "@/components/inventory";
+import SmoothScroll from "@/components/motion/smooth-scroll";
+import { InventorySkeleton } from "@/components/inventory";
+import InventorySection from "@/components/inventory-section";
+import { Suspense } from "react";
 import Wrapper from "@/components/layout/wrapper";
 import Partners from "@/components/partners";
 import Services from "@/components/services";
@@ -11,10 +14,13 @@ import Works from "@/components/works";
 function Home() {
 	return (
 		<Wrapper>
+			<SmoothScroll />
 			<Banner />
 			<Partners />
 			<Works />
-			<Inventory />
+			<Suspense fallback={<InventorySkeleton />}>
+				<InventorySection />
+			</Suspense>
 			<Services />
 			<Testimonial />
 			<Accordion />

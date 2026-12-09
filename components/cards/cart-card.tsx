@@ -74,6 +74,8 @@ const CartCard = ({ cartItem, quantity, productPrice }: Props) => {
 					className="object-cover w-full h-full rounded-md"
 					src={srcImage!}
 					alt={cartItem.title}
+					sizes="(min-width: 640px) 80px, 50px"
+					unoptimized
 					fill
 				/>
 			</div>

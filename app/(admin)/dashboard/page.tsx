@@ -1,8 +1,9 @@
-export const dynamic = "force-dynamic";
 import GeneralButton from "@/components/common/general-button";
 import { Separator } from "@/components/ui/separator";
 import { db } from "@/config/db.config";
+import { orders, products } from "@/db/schema";
 import { formatPrice } from "@/lib/utils";
+import { count, eq, sql } from "drizzle-orm";
 import { RiToolsLine } from "react-icons/ri";
 import { TbBulldozer } from "react-icons/tb";
 
@@ -15,18 +16,24 @@ function formatCurrency(value: number | null | undefined) {
 }
 
 export default async function DashboardPage() {
-	const [totalSales, trucksCount, partsCount] = await Promise.all([
-		db.order.aggregate({
-			_sum: { totalAmount: true },
-		}),
-		db.product.count({
-			where: { productType: "TRUCK" },
-		}),
-		db.product.count({
-			where: { productType: "PART" },
-		}),
+	const [salesRows, truckRows, partRows] = await Promise.all([
+		db
+			.select({
+				value: sql<string>`coalesce(sum(${orders.totalAmount}), 0)`,
+			})
+			.from(orders),
+		db
+			.select({ value: count() })
+			.from(products)
+			.where(eq(products.productType, "TRUCK")),
+		db
+			.select({ value: count() })
+			.from(products)
+			.where(eq(products.productType, "PART")),
 	]);
-	const totalSalesValue = totalSales._sum.totalAmount || 0;
+	const totalSalesValue = salesRows[0]?.value ?? "0";
+	const trucksCount = Number(truckRows[0]?.value ?? 0);
+	const partsCount = Number(partRows[0]?.value ?? 0);
 	return (
 		<div className="px-8 py-10">
 			<p className="text-2xl md:text-3xl font-bold">Dashboard</p>

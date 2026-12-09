@@ -1,14 +1,26 @@
-import {
-	Customer,
-	InventoryLog,
-	Media,
-	Order,
-	OrderItem,
-	Product,
-	Quote,
-	User,
-} from "@prisma/client";
-import { ISODateString } from "next-auth";
+import type * as schema from "@/db/schema";
+import type { InferSelectModel } from "drizzle-orm";
+import type { ISODateString } from "next-auth";
+
+/* -------------------------------------------------------------------------- */
+/*                        Database row types (Drizzle)                        */
+/* -------------------------------------------------------------------------- */
+
+export type Account = InferSelectModel<typeof schema.accounts>;
+export type Customer = InferSelectModel<typeof schema.customers>;
+export type InventoryLog = InferSelectModel<typeof schema.inventoryLogs>;
+export type Media = InferSelectModel<typeof schema.medias>;
+export type Order = InferSelectModel<typeof schema.orders>;
+export type OrderItem = InferSelectModel<typeof schema.orderItems>;
+export type Payment = InferSelectModel<typeof schema.payments>;
+export type Product = InferSelectModel<typeof schema.products>;
+export type Quote = InferSelectModel<typeof schema.quotes>;
+export type Session = InferSelectModel<typeof schema.sessions>;
+export type User = InferSelectModel<typeof schema.users>;
+
+/* -------------------------------------------------------------------------- */
+/*                             App specific types                             */
+/* -------------------------------------------------------------------------- */
 
 export type CustomUser = {
 	id?: string;
@@ -65,11 +77,11 @@ export interface ColumnProduct {
 	category: string;
 }
 
-export type SafeProduct = Omit<Product, "createdAt"> & {
+export type SafeProduct = Omit<Product, "createdAt" | "updatedAt"> & {
 	createdAt: string;
 	updatedAt: string;
 };
-export type SafeOrder = Omit<Order, "createdAt"> & {
+export type SafeOrder = Omit<Order, "createdAt" | "updatedAt"> & {
 	createdAt: string;
 	updatedAt: string;
 };
@@ -81,12 +93,15 @@ export type SafeQuote = Omit<Quote, "createdAt"> & {
 };
 
 export type InventoryLogWithExtras = SafeInventory & {
-	user: User | null;
+	user?: User | null;
+	createdBy?: User | null;
 	product: Product | null;
 };
 export type OrderWithExtras = SafeOrder & {
-	user: User | null;
-	orderItem: OrderItem[];
+	user?: User | null;
+	createdBy?: User | null;
+	orderItem?: OrderItem[];
+	orderItems: OrderItem[];
 	customer: Customer | null;
 };
 
@@ -104,6 +119,7 @@ export type ProductWithOutUser = SafeProduct & {
 export type CartProduct = SafeProduct & {
 	medias: Media[];
 };
+
 export interface ApiResponse {
 	success: boolean;
 	payload?: any;

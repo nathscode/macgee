@@ -1,11 +1,14 @@
 import { db } from "@/config/db.config";
+import { products } from "@/db/schema";
 import { handlerNativeResponse } from "@/lib/backend/utils";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
 	req: NextRequest,
-	{ params }: { params: { slug: string } }
+	{ params }: { params: Promise<{ slug: string }> }
 ) {
+	const { slug } = await params;
 	if (req.method !== "GET") {
 		return handlerNativeResponse(
 			{ status: 405, errors: { message: "Method not allowed" } },
@@ -13,9 +16,10 @@ export async function GET(
 		);
 	}
 	try {
-		const product = await db.product.findUnique({
-			where: { slug: params.slug },
-			include: { medias: true, user: true },
+		const product = await db.query.products.findFirst({
+			where: eq(products.slug, slug),
+			// Never join users here: this endpoint is public.
+			with: { medias: true },
 		});
 
 		if (!product) {

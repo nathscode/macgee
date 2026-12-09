@@ -5,9 +5,9 @@ import { formatDateTime } from "@/lib/utils";
 import { Metadata } from "next";
 
 interface QuoteDetailPageProps {
-	params: {
+	params: Promise<{
 		id: string;
-	};
+	}>;
 }
 
 export const metadata: Metadata = {
@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 const QuoteDetailPage = async ({ params }: QuoteDetailPageProps) => {
-	const quote = await fetchQuoteById(params.id);
+	const { id } = await params;
+	const quote = await fetchQuoteById(id);
 
 	if (!quote) {
 		return <NotFound />;

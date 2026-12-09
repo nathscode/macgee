@@ -1,19 +1,19 @@
 "use server";
 import { db } from "@/config/db.config";
+import { quotes } from "@/db/schema";
 import { QuoteWithExtras } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { eq } from "drizzle-orm";
 
 export default async function fetchQuoteById(
 	id: string
 ): Promise<QuoteWithExtras | null> {
-	noStore();
 	if (!id) {
 		return null;
 	}
 	try {
-		const quote = await db.quote.findFirst({
-			where: { id: id },
-			include: {
+		const quote = await db.query.quotes.findFirst({
+			where: eq(quotes.id, id),
+			with: {
 				product: true,
 			},
 		});

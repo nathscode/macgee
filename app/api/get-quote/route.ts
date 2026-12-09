@@ -1,4 +1,5 @@
 import { db } from "@/config/db.config";
+import { products, quotes } from "@/db/schema";
 import {
 	handlerNativeResponse,
 	normalizeEmail,
@@ -6,8 +7,9 @@ import {
 } from "@/lib/backend/utils";
 import { generateRandomString } from "@/lib/utils";
 import { QuoteSchema, QuoteSchemaInfer } from "@/lib/validators/quote";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { render } from "@react-email/render";
+import { render } from "@react-email/components";
 import QuoteTemp from "@/components/email/quote-temp";
 import { site } from "@/lib/site";
 import { sendEmail } from "@/lib/mail";
@@ -50,9 +52,9 @@ export async function POST(req: Request) {
 		}
 
 		// Check product existence
-		const productExist = await db.product.findFirst({
-			where: { id: productId },
-			select: {
+		const productExist = await db.query.products.findFirst({
+			where: eq(products.id, productId),
+			columns: {
 				id: true,
 				title: true,
 				productType: true,
@@ -80,16 +82,17 @@ export async function POST(req: Request) {
 		const formattedName = trimAndLowercase(name);
 		const formattedEmail = normalizeEmail(email);
 		const referenceCode = generateRandomString(8);
-		const quoteObj = await db.$transaction(async (tx) => {
-			const quote = await tx.quote.create({
-				data: {
+		const quoteObj = await db.transaction(async (tx) => {
+			const [quote] = await tx
+				.insert(quotes)
+				.values({
 					productId: productExist.id,
 					name: formattedName,
 					email: formattedEmail,
 					message,
 					referenceCode,
-				},
-			});
+				})
+				.returning();
 			return quote;
 		});
 		if (!quoteObj) {
@@ -144,8 +147,8 @@ export async function POST(req: Request) {
 	} catch (error: any) {
 		logger.error("Quote creation failed", { error });
 
-		// Handle known error cases
-		if (error.code === "P2000" && error.message.includes("too long")) {
+		// Handle known error cases (PostgreSQL: value too long for column)
+		if (error.code === "22001" || error.code === "P2000") {
 			return handlerNativeResponse(
 				{
 					status: 400,

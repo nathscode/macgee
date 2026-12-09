@@ -1,4 +1,4 @@
-import { RoleType } from "@prisma/client";
+import { RoleType } from "@/db/enums";
 import getCurrentUser from "./getCurrentUser";
 
 export default async function checkIsAdmin() {

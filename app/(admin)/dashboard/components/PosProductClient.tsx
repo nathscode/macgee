@@ -9,7 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ProductWithExtras } from "@/types";
-import { ProductType } from "@prisma/client";
+import { ProductType } from "@/db/enums";
 import { Filter } from "lucide-react";
 import React from "react";
 import PosProductListingCard from "./PosProductListingCard";

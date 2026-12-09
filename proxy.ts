@@ -1,9 +1,9 @@
 import { NextRequestWithAuth, withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import { RoleType } from "@prisma/client";
+import { RoleType } from "@/db/enums";
 
 export default withAuth(
-	function middleware(req: NextRequestWithAuth) {
+	function proxy(req: NextRequestWithAuth) {
 		const token = req?.nextauth.token;
 
 		if (

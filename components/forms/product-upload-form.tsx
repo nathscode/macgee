@@ -13,7 +13,7 @@ import { ProductWithExtras } from "@/types";
 import { deleteUploadImage } from "@/actions/deleteUploadImage";
 import BackButton from "../common/back-button";
 import { ConfirmModal } from "../modals/confIrmModal";
-import { compressImage, upscaleImageBrowser } from "@/lib/utils";
+import { compressImage } from "@/lib/utils";
 
 const ImageSchema = z.object({
 	file: z.instanceof(File),
@@ -103,19 +103,14 @@ const ProductUploadForm = ({ slug, product }: Props) => {
 
 	const OnSubmit = async () => {
 		const formData = new FormData();
-		const maxSize = 2 * 1024 * 1024; // 2MB
-		const minSize = 100 * 1024; // 100KB
+		const maxSize = 1024 * 1024; // 1MB
 
 		const processedImages = await Promise.all(
 			images.map(async (image) => {
 				let file = image.file;
 
-				// Upscale small images (browser version)
-				if (file.size < minSize && typeof window !== "undefined") {
-					file = await upscaleImageBrowser(file);
-				}
-				// Compress large images
-				else if (file.size > maxSize) {
+				// Shrink large photos before upload; the server finishes the job.
+				if (file.size > maxSize) {
 					file = (await compressImage(file)) as File;
 				}
 
@@ -179,6 +174,7 @@ const ProductUploadForm = ({ slug, product }: Props) => {
 															height={80}
 															width={80}
 															className="w-16 h-16 object-cover rounded"
+															unoptimized
 														/>
 
 														<ConfirmModal

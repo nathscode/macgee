@@ -1,10 +1,17 @@
+import { invalidateProducts } from "@/lib/data/products";
 import getCurrentUser from "@/actions/getCurrentUser";
 import { newS3 } from "@/actions/getS3Client";
 import { db } from "@/config/db.config";
+import { medias, products, users } from "@/db/schema";
 import { CustomError } from "@/lib/backend/errors";
 import { getLogger } from "@/lib/backend/logger";
 import { getRandomNumber, handlerNativeResponse } from "@/lib/backend/utils";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
+import {
+	IMMUTABLE_CACHE_CONTROL,
+	optimizeImage,
+} from "@/lib/backend/image";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 const logger = getLogger();
@@ -23,8 +30,8 @@ export async function PATCH(req: NextRequest) {
 		const session = await getCurrentUser();
 		if (!session) throw new CustomError("Unauthorized user", 401);
 
-		const user = await db.user.findFirst({
-			where: { email: session.email },
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, session.email as string),
 		});
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
 			throw new CustomError("Not authorized to make this request", 403);
@@ -44,7 +51,9 @@ export async function PATCH(req: NextRequest) {
 		}
 
 		// 3. **Check if Product Exists**
-		const product = await db.product.findFirst({ where: { slug } });
+		const product = await db.query.products.findFirst({
+			where: eq(products.slug, slug),
+		});
 		if (!product) {
 			logger.warn(`Product with slug '${slug}' not found`);
 			return handlerNativeResponse(
@@ -57,17 +66,22 @@ export async function PATCH(req: NextRequest) {
 		const uploadedImages = await Promise.all(
 			images.map(async (image) => {
 				try {
-					const arrayBuffer = await image.arrayBuffer();
-					const buffer = Buffer.from(arrayBuffer);
+					const buffer = Buffer.from(await image.arrayBuffer());
+					// Resize to 1600px max and re-encode as WebP before storing.
+					const optimized = await optimizeImage(
+						buffer,
+						image.type,
+						image.name,
+					);
 					const uniqueName = `${Date.now()}_${getRandomNumber(1, 999999)}`;
-					const imgExt = image.name.split(".").pop();
-					const filename = `${uniqueName}.${imgExt}`;
+					const filename = `${uniqueName}.${optimized.ext}`;
 
 					const fileParams = {
 						Bucket,
 						Key: `uploads/${filename}`,
-						Body: buffer,
-						ContentType: image.type,
+						Body: optimized.body,
+						ContentType: optimized.contentType,
+						CacheControl: IMMUTABLE_CACHE_CONTROL,
 					};
 
 					await newS3.send(new PutObjectCommand(fileParams));
@@ -94,21 +108,18 @@ export async function PATCH(req: NextRequest) {
 		}
 
 		// 6. **Save Uploaded Images to Database**
-		await Promise.all(
-			validImages.map((img) =>
-				db.media.create({
-					data: {
-						url: img!.url,
-						productId: img!.productId,
-					},
-				}),
-			),
+		await db.insert(medias).values(
+			validImages.map((img) => ({
+				url: img!.url,
+				productId: img!.productId,
+			})),
 		);
 
 		logger.info(
 			`Successfully uploaded ${validImages.length} images for product ${slug}`,
 		);
 
+		invalidateProducts();
 		return NextResponse.json({ status: "success", slug });
 	} catch (error: any) {
 		logger.error(`Unexpected error: ${error.message}`);

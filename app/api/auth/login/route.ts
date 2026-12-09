@@ -1,7 +1,9 @@
 import { db } from "@/config/db.config";
+import { users } from "@/db/schema";
 import { handlerNativeResponse, normalizeEmail } from "@/lib/backend/utils";
 import { LoginSchema, LoginSchemaInfer } from "@/lib/validators/auth";
 import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { getLogger } from "@/lib/backend/logger";
@@ -27,10 +29,8 @@ export async function POST(req: NextRequest) {
 
 		const formattedEmail = normalizeEmail(email);
 
-		const user = await db.user.findUnique({
-			where: {
-				email: formattedEmail,
-			},
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, formattedEmail),
 		});
 
 		if (user) {

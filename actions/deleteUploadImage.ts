@@ -1,6 +1,9 @@
 "use server";
+import { invalidateProducts } from "@/lib/data/products";
 import { db } from "@/config/db.config";
+import { medias, products } from "@/db/schema";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import getCurrentUser from "./getCurrentUser";
 
@@ -10,7 +13,7 @@ import {
 	UploadEditSchema,
 	UploadEditSchemaInfer,
 } from "@/lib/validators/product";
-import { RoleType } from "@prisma/client";
+import { RoleType } from "@/db/enums";
 
 export async function deleteUploadImage(values: UploadEditSchemaInfer) {
 	const session = await getCurrentUser();
@@ -40,15 +43,15 @@ export async function deleteUploadImage(values: UploadEditSchemaInfer) {
 		if (!canDelete) {
 			return { message: "Unauthorized and access denied " };
 		}
-		const product = await db.product.findFirst({
-			where: { slug },
+		const product = await db.query.products.findFirst({
+			where: eq(products.slug, slug),
 		});
 
 		if (!product) {
 			return { message: "product not found." };
 		}
-		const media = await db.media.findFirst({
-			where: { url: url },
+		const media = await db.query.medias.findFirst({
+			where: eq(medias.url, url),
 		});
 		if (!media) {
 			return { message: "Media url not found." };
@@ -77,9 +80,7 @@ export async function deleteUploadImage(values: UploadEditSchemaInfer) {
 		const filename = url.split("/").pop();
 
 		if (media) {
-			await db.media.delete({
-				where: { id: media.id },
-			});
+			await db.delete(medias).where(eq(medias.id, media.id));
 		}
 
 		const params = {
@@ -90,7 +91,8 @@ export async function deleteUploadImage(values: UploadEditSchemaInfer) {
 		const command = new DeleteObjectCommand(params);
 		await activeS3Client.send(command);
 
-		revalidatePath(`dashboard/inventories/product/${product.slug}/upload`);
+		revalidatePath(`/dashboard/inventories/product/${product.slug}/upload`);
+		invalidateProducts();
 		return { message: "Image deleted successfully." };
 	} catch (error) {
 		return { message: "Database Error: Failed to Update booking." };

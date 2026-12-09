@@ -1,60 +1,33 @@
 "use client";
+
+import { cn } from "@/lib/utils";
+import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const ScrollToTop = () => {
 	const [isVisible, setIsVisible] = useState(false);
 
-	const toggleVisibility = () => {
-		if (window.pageYOffset > 300) {
-			setIsVisible(true);
-		} else {
-			setIsVisible(false);
-		}
-	};
-
-	const scrollToTop = () => {
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth",
-		});
-	};
-
 	useEffect(() => {
-		window.addEventListener("scroll", toggleVisibility);
-
-		return () => {
-			window.removeEventListener("scroll", toggleVisibility);
-		};
+		const onScroll = () => setIsVisible(window.scrollY > 600);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 
 	return (
-		<div className="fixed bottom-2 right-2">
-			<button
-				type="button"
-				onClick={scrollToTop}
-				className={`
-				bg-brand hover:bg-brand/70 focus:ring-brand inline-flex items-center rounded-full p-3 text-white shadow-sm transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-					isVisible ? "opacity-100" : "opacity-0"
-				}
-				`}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="currentColor"
-					strokeWidth="2.5"
-					stroke="currentColor"
-					className="w-4 h-4"
-				>
-					<path
-						fillRule="evenodd"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						d="M12 19.5v-15m0 0l-6.75 6.75M12 4.5l6.75 6.75"
-						clipRule="evenodd"
-					/>
-				</svg>
-			</button>
-		</div>
+		<button
+			type="button"
+			aria-label="Back to top"
+			tabIndex={isVisible ? 0 : -1}
+			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+			className={cn(
+				"fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-12px_rgba(255,0,38,0.7)] transition-[opacity,transform] duration-300 hover:-translate-y-0.5",
+				isVisible
+					? "translate-y-0 opacity-100"
+					: "pointer-events-none translate-y-3 opacity-0"
+			)}
+		>
+			<ArrowUp className="h-5 w-5" />
+		</button>
 	);
 };

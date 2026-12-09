@@ -2256,7 +2256,9 @@ body {
 	line-height: 1.25rem;
 	font-weight: 400;
 	background-color: #fff;
-	overflow-x: hidden;
+	/* clip (not hidden) so html/body do not become scroll containers,
+	   which would stop the sticky header from sticking. */
+	overflow-x: clip;
 }
 html ::selection,
 body ::selection {

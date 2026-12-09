@@ -79,3 +79,147 @@
 		@apply bg-background text-foreground;
 	}
 }
+
+/* Image loading shimmer used by components/ui/smart-image.tsx */
+.smart-image-shimmer {
+	background: linear-gradient(
+		100deg,
+		rgb(229 229 229 / 0) 20%,
+		rgb(255 255 255 / 0.7) 50%,
+		rgb(229 229 229 / 0) 80%
+	);
+	background-size: 200% 100%;
+	animation: smart-image-shimmer 1.4s ease-in-out infinite;
+}
+.smart-image-shimmer--dark {
+	background-image: linear-gradient(
+		100deg,
+		rgb(255 255 255 / 0) 20%,
+		rgb(255 255 255 / 0.08) 50%,
+		rgb(255 255 255 / 0) 80%
+	);
+}
+@keyframes smart-image-shimmer {
+	from {
+		background-position: 150% 0;
+	}
+	to {
+		background-position: -50% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.smart-image-shimmer {
+		animation: none;
+	}
+}
+
+/* Scroll reveal used by components/motion/reveal.tsx.
+   Content is visible by default (no JS, SSR); it is only hidden once the
+   observer has confirmed it is below the fold. */
+html {
+	scroll-behavior: smooth;
+}
+.reveal {
+	transition:
+		opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+		transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+		filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-reveal="hidden"] {
+	opacity: 0;
+	transform: translateY(28px);
+	filter: blur(4px);
+}
+
+/* Hero entrance: pure CSS so it runs before any JavaScript loads. */
+@keyframes hero-rise {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes hero-settle {
+	from {
+		transform: scale(1.08);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+.hero-rise {
+	animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+	animation-delay: var(--hero-delay, 0ms);
+}
+.hero-settle {
+	animation: hero-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Hero photo: wipes open from the right edge. */
+@keyframes hero-wipe {
+	from {
+		clip-path: inset(0 0 0 100%);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+.hero-wipe {
+	animation: hero-wipe 1.3s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+/* Headline lines: slide up from behind their mask. */
+@keyframes hero-line {
+	from {
+		transform: translateY(105%);
+	}
+	to {
+		transform: none;
+	}
+}
+.hero-line {
+	animation: hero-line 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+	animation-delay: var(--hero-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.reveal,
+	.reveal[data-reveal="hidden"] {
+		opacity: 1;
+		transform: none;
+		filter: none;
+		transition: none;
+	}
+	.hero-rise,
+	.hero-settle,
+	.hero-wipe,
+	.hero-line {
+		animation: none;
+	}
+}
+
+/* Themed browser surfaces */
+:focus-visible {
+	outline: 2px solid hsl(var(--brand));
+	outline-offset: 3px;
+}
+html {
+	scrollbar-color: #0e132a26 transparent;
+}
+
+/* Lenis (components/motion/smooth-scroll.tsx) drives scrolling itself. */
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+html.lenis {
+	scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+	overflow: hidden;
+}

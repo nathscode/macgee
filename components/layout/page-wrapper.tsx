@@ -1,23 +1,25 @@
 import Accordion from "../accordion";
 import Pager from "./pager";
-import { ScrollToTop } from "../ScrollToTop";
 import { ReactNode } from "react";
 
 const PageWrapper = ({
 	path,
 	page,
+	description,
+	showFaq = true,
 	children,
 }: {
 	path: string;
 	page: string;
+	description?: string;
+	showFaq?: boolean;
 	children: ReactNode;
 }) => {
 	return (
 		<>
-			<Pager path={path} page={page} />
+			<Pager path={path} page={page} description={description} />
 			{children}
-			<Accordion />
-			<ScrollToTop />
+			{showFaq ? <Accordion /> : null}
 		</>
 	);
 };

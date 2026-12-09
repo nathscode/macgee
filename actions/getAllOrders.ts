@@ -1,24 +1,24 @@
 "use server";
 import { db } from "@/config/db.config";
+import { orders } from "@/db/schema";
 import { getLogger } from "@/lib/backend/logger";
 import { OrderWithExtras } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { desc } from "drizzle-orm";
 const logger = getLogger();
 
 export async function getAllOrders(): Promise<OrderWithExtras[] | null> {
-	noStore();
 
 	try {
-		const orders = await db.order.findMany({
-			orderBy: { createdAt: "desc" },
-			include: {
+		const orderList = await db.query.orders.findMany({
+			orderBy: [desc(orders.createdAt)],
+			with: {
 				orderItems: true,
 				customer: true,
 			},
 		});
 
-		if (!orders) return [];
-		const plainOrders = JSON.parse(JSON.stringify(orders));
+		if (!orderList) return [];
+		const plainOrders = JSON.parse(JSON.stringify(orderList));
 		return plainOrders;
 	} catch (error) {
 		logger.error("Database Error:", error);
