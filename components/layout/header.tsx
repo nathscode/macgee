@@ -1,167 +1,258 @@
 "use client";
 
+import { CONTACT, NAV_LINKS, isActivePath } from "@/lib/site-contact";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Clock, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
-import { useContext, useState } from "react";
-import { animate, AnimatePresence, motion } from "framer-motion";
-import { QuoteModalContext } from "@/components/layout/provider";
+const ease = [0.16, 1, 0.3, 1] as const;
 
-const Header = () => {
-	const [mNav, setMNav] = useState(false);
-
-	const pathname = usePathname();
-
-	const routes = [
-		{
-			href: `/`,
-			label: "Home",
-			active: pathname === `/`,
-		},
-		{
-			href: `/inventory`,
-			label: "Inventory",
-			active: pathname === `inventory`,
-		},
-		{
-			href: `/gallery`,
-			label: "Gallery",
-			active: pathname === `gallery`,
-		},
-		{
-			href: `/about`,
-			label: "About Us",
-			active: pathname === `about`,
-		},
-		{
-			href: `/contact`,
-			label: "Contact Us",
-			active: pathname === `contact`,
-		},
-	];
+function Logo() {
 	return (
-		<header className="header">
-			<div className="header__default">
-				<div className="content-wrapper">
-					<div className="header__default__inner">
-						<div className="header__default--logo">
-							<Link href="/" title="MacGee Trucks and Equipment" rel="home">
-								<img
-									src="/assets/images/logo/macgee.jpeg"
-									alt="MacGee Trucks and Equipment"
-								/>
-							</Link>
-						</div>
-						<div className="header__default--info">
-							<div className="header-widget widget-show">
-								<div className="inline-flex items-center justify-center w-10 h-10 text-center border border-black rounded-full">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										className="w-6 h-6 fill-black "
-									>
-										<path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z" />
-									</svg>
-								</div>
-								<div className="header-widget__text">
-									<p>For enquiry mail us</p>
-									<a href="mailto:enquiry@macgeeequipment.com">
-										enquiry@macgeeequipment.com
-									</a>
-								</div>
-							</div>
-							<div className="header-widget widget-show">
-								<div className="inline-flex items-center justify-center w-10 h-10 text-center border border-black rounded-full">
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										className="w-6 h-6 fill-black "
-									>
-										<path d="m20.487 17.14-4.065-3.696a1.001 1.001 0 0 0-1.391.043l-2.393 2.461c-.576-.11-1.734-.471-2.926-1.66-1.192-1.193-1.553-2.354-1.66-2.926l2.459-2.394a1 1 0 0 0 .043-1.391L6.859 3.513a1 1 0 0 0-1.391-.087l-2.17 1.861a1 1 0 0 0-.29.649c-.015.25-.301 6.172 4.291 10.766C11.305 20.707 16.323 21 17.705 21c.202 0 .326-.006.359-.008a.992.992 0 0 0 .648-.291l1.86-2.171a.997.997 0 0 0-.085-1.39z" />
-									</svg>
-								</div>
-								<div className="header-widget__text">
-									<p>Service helpline call us</p>
-									<a href="tel:+234703994 5629">+23407039945629</a>
-								</div>
-							</div>
-							<div className="quote-button">
-								<Link
-									href={"/inventory"}
-									className="site-button site-button-primary"
-								>
-									Get a Quote
-								</Link>
-							</div>
-						</div>
-					</div>
+		<Link
+			href="/"
+			title="MacGee Trucks and Equipment"
+			rel="home"
+			className="flex shrink-0 items-center"
+		>
+			<Image
+				src="/assets/images/logo/macgee.jpeg"
+				alt="MacGee Trucks and Equipment"
+				width={153}
+				height={94}
+				priority
+				className="h-11 w-auto sm:h-12"
+			/>
+		</Link>
+	);
+}
+
+function TopBar() {
+	return (
+		<div className="hidden bg-[#0e132a] text-[13px] text-[#b9c0d9] md:block">
+			<div className="content-wrapper flex h-10 items-center justify-between gap-6">
+				<div className="flex items-center gap-6">
+					<a
+						href={`mailto:${CONTACT.email}`}
+						className="inline-flex items-center gap-2 transition-colors hover:text-white"
+					>
+						<Mail className="h-3.5 w-3.5 text-brand" />
+						{CONTACT.email}
+					</a>
+					<a
+						href={CONTACT.phones[0].href}
+						className="inline-flex items-center gap-2 transition-colors hover:text-white"
+					>
+						<Phone className="h-3.5 w-3.5 text-brand" />
+						{CONTACT.phones[0].label}
+					</a>
+				</div>
+				<div className="flex items-center gap-6">
+					<span className="hidden items-center gap-2 lg:inline-flex">
+						<Clock className="h-3.5 w-3.5 text-brand" />
+						{CONTACT.hours}
+					</span>
+					<span className="inline-flex items-center gap-2">
+						<MapPin className="h-3.5 w-3.5 text-brand" />
+						{CONTACT.address.city}
+					</span>
 				</div>
 			</div>
-			<nav className="header__navigation">
-				<div className="content-wrapper">
-					<div className="desktop-nav">
-						<ul className="header__navigation__list desktop">
-							{routes.map((route, index) => (
-								<li
-									key={`route-${index}`}
-									className="header__navigation__list__item"
-								>
-									<Link
-										key={route.href}
-										href={route.href}
-										className="header__navigation__list__item--link"
-									>
-										{route.label}
-									</Link>
-								</li>
-							))}
+		</div>
+	);
+}
+
+const Header = () => {
+	const pathname = usePathname();
+	const [open, setOpen] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+
+	// Close the mobile menu whenever the route changes.
+	useEffect(() => {
+		setOpen(false);
+	}, [pathname]);
+
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 8);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
+
+	// Lock page scroll and allow Escape while the mobile menu is open.
+	useEffect(() => {
+		if (!open) return;
+		const previous = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setOpen(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => {
+			document.body.style.overflow = previous;
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [open]);
+
+	return (
+		<>
+			<TopBar />
+			<header
+				className={cn(
+					"sticky top-0 z-50 border-b bg-white transition-[box-shadow,border-color] duration-300",
+					scrolled || open
+						? "border-neutral-200 shadow-[0_12px_32px_-24px_rgba(14,19,42,0.45)]"
+						: "border-transparent"
+				)}
+			>
+				<div className="content-wrapper flex h-[72px] items-center justify-between gap-6">
+					<Logo />
+
+					<nav aria-label="Main" className="hidden lg:block">
+						<ul className="m-0 flex list-none items-center gap-1 p-0">
+							{NAV_LINKS.map((link) => {
+								const active = isActivePath(pathname, link.href);
+								return (
+									<li key={link.href}>
+										<Link
+											href={link.href}
+											aria-current={active ? "page" : undefined}
+											className={cn(
+												"relative block rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+												active
+													? "text-[#0e132a]"
+													: "text-neutral-500 hover:text-[#0e132a]"
+											)}
+										>
+											{link.label}
+											{active ? (
+												<motion.span
+													layoutId="nav-active"
+													className="absolute inset-x-4 -bottom-[17px] h-[3px] rounded-full bg-brand"
+													transition={{ type: "spring", stiffness: 500, damping: 40 }}
+												/>
+											) : null}
+										</Link>
+									</li>
+								);
+							})}
 						</ul>
-					</div>
-					<div className="hamburger">
-						<button
-							onClick={() => setMNav(!mNav)}
-							style={{ cursor: "pointer" }}
-							type="button"
+					</nav>
+
+					<div className="flex items-center gap-3">
+						<a
+							href={CONTACT.phones[0].href}
+							className="hidden items-center gap-3 xl:flex"
 						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								width={24}
-								height={24}
-							>
-								<path fill="none" d="M0 0h24v24H0z" />
-								<path d="M3 4h18v2H3V4zm0 7h18v2H3v-2zm0 7h18v2H3v-2z" />
-							</svg>
+							<span className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-[#0e132a]">
+								<Phone className="h-4 w-4" />
+							</span>
+							<span className="leading-tight">
+								<span className="block text-[11px] font-medium text-neutral-500">
+									Call our sales team
+								</span>
+								<span className="block text-sm font-semibold tabular-nums text-[#0e132a]">
+									{CONTACT.phones[0].label}
+								</span>
+							</span>
+						</a>
+						<Link
+							href="/contact"
+							className="group hidden items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.03] active:scale-95 sm:inline-flex"
+						>
+							Get a quote
+							<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+						</Link>
+						<button
+							type="button"
+							onClick={() => setOpen((value) => !value)}
+							aria-expanded={open}
+							aria-controls="mobile-menu"
+							aria-label={open ? "Close menu" : "Open menu"}
+							className="grid h-11 w-11 place-items-center rounded-full border border-neutral-200 text-[#0e132a] transition-colors hover:bg-neutral-100 lg:hidden"
+						>
+							{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
 						</button>
 					</div>
-					<AnimatePresence>
-						{mNav && (
-							<motion.div
-								initial={{ height: 0, opacity: 0 }}
-								animate={{ height: "auto", opacity: 1 }}
-								exit={{ height: 0, opacity: 0 }}
-								className="mobile-nav"
-							>
-								<ul className="header__navigation__list">
-									{routes.map((route, index) => (
-										<li
-											key={`r-${index}`}
-											className="header__navigation__list__item"
-										>
-											<Link
-												key={route.href}
-												href={route.href}
-												className="header__navigation__list__item--link"
-											>
-												{route.label}
-											</Link>
-										</li>
-									))}
-								</ul>
-							</motion.div>
-						)}
-					</AnimatePresence>
 				</div>
-			</nav>
-		</header>
+
+				<AnimatePresence>
+					{open ? (
+						<motion.div
+							id="mobile-menu"
+							key="mobile-menu"
+							initial={{ opacity: 0, y: -12 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -12 }}
+							transition={{ duration: 0.3, ease }}
+							className="absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto border-t border-neutral-200 bg-white lg:hidden"
+						>
+							<nav aria-label="Mobile" className="content-wrapper py-6">
+								<ul className="m-0 list-none divide-y divide-neutral-100 p-0">
+									{NAV_LINKS.map((link, index) => {
+										const active = isActivePath(pathname, link.href);
+										return (
+											<motion.li
+												key={link.href}
+												initial={{ opacity: 0, x: -12 }}
+												animate={{ opacity: 1, x: 0 }}
+												transition={{ duration: 0.35, ease, delay: 0.04 * index }}
+											>
+												<Link
+													href={link.href}
+													onClick={() => setOpen(false)}
+													aria-current={active ? "page" : undefined}
+													className="flex items-center justify-between py-4 text-2xl font-semibold text-[#0e132a]"
+												>
+													{link.label}
+													{active ? (
+														<span className="h-2 w-2 rounded-full bg-brand" />
+													) : null}
+												</Link>
+											</motion.li>
+										);
+									})}
+								</ul>
+
+								<Link
+									href="/contact"
+									onClick={() => setOpen(false)}
+									className="mt-6 flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-3.5 text-base font-semibold text-white"
+								>
+									Get a quote
+									<ArrowUpRight className="h-4 w-4" />
+								</Link>
+
+								<div className="mt-8 space-y-3 rounded-2xl bg-neutral-50 p-5 text-sm text-neutral-600">
+									<a
+										href={CONTACT.phones[0].href}
+										className="flex items-center gap-3 font-semibold text-[#0e132a]"
+									>
+										<Phone className="h-4 w-4 text-brand" />
+										{CONTACT.phones[0].label}
+									</a>
+									<a
+										href={`mailto:${CONTACT.email}`}
+										className="flex items-center gap-3 break-all"
+									>
+										<Mail className="h-4 w-4 shrink-0 text-brand" />
+										{CONTACT.email}
+									</a>
+									<p className="m-0 flex items-start gap-3 text-sm font-normal leading-6 text-neutral-600">
+										<MapPin className="mt-1 h-4 w-4 shrink-0 text-brand" />
+										{CONTACT.address.line}, {CONTACT.address.city}
+									</p>
+								</div>
+							</nav>
+						</motion.div>
+					) : null}
+				</AnimatePresence>
+			</header>
+		</>
 	);
 };
 

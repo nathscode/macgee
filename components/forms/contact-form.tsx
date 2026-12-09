@@ -1,13 +1,25 @@
 "use client";
+
 import { ContactSchema, ContactSchemaInfer } from "@/lib/validators/customer";
+import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import { Loader2 } from "lucide-react";
+import { ArrowUpRight, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useToast } from "../ui/use-toast";
 
-// Define validation schema
+const fieldClass =
+	"block w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base text-[#0e132a] placeholder:text-neutral-400 transition-colors focus:border-[#0e132a] focus:outline-none focus:ring-4 focus:ring-[#0e132a]/10 disabled:cursor-not-allowed disabled:bg-neutral-50 sm:text-sm";
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+	if (!message) return null;
+	return (
+		<p id={id} role="alert" className="m-0 mt-1.5 text-sm font-normal text-red-600">
+			{message}
+		</p>
+	);
+}
 
 const ContactForm = () => {
 	const { toast } = useToast();
@@ -28,143 +40,99 @@ const ContactForm = () => {
 		},
 		onSuccess: () => {
 			toast({
-				title: "Message sent successfully!",
-				description: "We'll get back to you soon.",
+				title: "Message sent",
+				description: "Thanks. We'll get back to you soon.",
 			});
 			form.reset();
 		},
 		onError: (error: any) => {
 			toast({
-				title: "Error sending message",
-				description: error.response?.data?.message || "Please try again later.",
+				title: "Your message was not sent",
+				description:
+					error.response?.data?.message ||
+					"Please try again, or call us on 0703 994 5629.",
 				variant: "destructive",
 			});
 		},
 	});
 
-	const onSubmit = (data: ContactSchemaInfer) => {
-		submitContactForm(data);
-	};
+	const { errors } = form.formState;
 
 	return (
-		<div className="contact__inner">
-			<div className="contact__form-box">
-				<form onSubmit={form.handleSubmit(onSubmit)}>
-					<div className="full">
-						<div className="split-two">
-							<input
-								{...form.register("fullname")}
-								disabled={isPending}
-								placeholder="Enter full name"
-							/>
-							{form.formState.errors.fullname && (
-								<p className="text-red-500 text-sm mt-1">
-									{form.formState.errors.fullname.message}
-								</p>
-							)}
-						</div>
-						<div className="split-two">
-							<input
-								{...form.register("email")}
-								disabled={isPending}
-								placeholder="Enter email address"
-							/>
-							{form.formState.errors.email && (
-								<p className="text-red-500 text-sm mt-1">
-									{form.formState.errors.email.message}
-								</p>
-							)}
-						</div>
-					</div>
-					<div className="full">
-						<textarea
-							{...form.register("message")}
-							disabled={isPending}
-							cols={30}
-							rows={10}
-							placeholder="Enter message"
-						/>
-						{form.formState.errors.message && (
-							<p className="text-red-500 text-sm mt-1">
-								{form.formState.errors.message.message}
-							</p>
-						)}
-					</div>
-					<div>
-						<button
-							disabled={isPending}
-							type="submit"
-							className="site-button site-button-primary"
-						>
-							{isPending ? (
-								<Loader2 size={16} className="animate-spin" />
-							) : (
-								"Send Message"
-							)}
-						</button>
-					</div>
-				</form>
-			</div>
-			<div className="contact__info">
-				<div className="contact__info__item">
-					<div className="contact__info__item--icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 24 24"
-							width={24}
-							height={24}
-						>
-							<path fill="none" d="M0 0h24v24H0z" />
-							<path d="M18.364 17.364L12 23.728l-6.364-6.364a9 9 0 1 1 12.728 0zM12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
-						</svg>
-					</div>
-					<div className="contact__info__item--text">
-						<h3>Osubi, Delta State. </h3>
-						<p>Km 6, osubi-airport road, Osubi, Delta state, Nigeria.</p>
-					</div>
+		<form
+			onSubmit={form.handleSubmit((data) => submitContactForm(data))}
+			noValidate
+			className="space-y-5"
+		>
+			<div className="grid gap-5 sm:grid-cols-2">
+				<div>
+					<label htmlFor="contact-name" className="mb-1.5 block text-sm font-semibold text-[#0e132a]">
+						Full name
+					</label>
+					<input
+						id="contact-name"
+						autoComplete="name"
+						{...form.register("fullname")}
+						disabled={isPending}
+						placeholder="e.g. Ada Okafor"
+						aria-invalid={!!errors.fullname}
+						aria-describedby={errors.fullname ? "contact-name-error" : undefined}
+						className={cn(fieldClass, errors.fullname && "border-red-400")}
+					/>
+					<FieldError id="contact-name-error" message={errors.fullname?.message} />
 				</div>
-				<div className="contact__info__item">
-					<div className="contact__info__item--icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 24 24"
-							width={24}
-							height={24}
-						>
-							<path fill="none" d="M0 0h24v24H0z" />
-							<path d="M21 16.42v3.536a1 1 0 0 1-.93.998c-.437.03-.794.046-1.07.046-8.837 0-16-7.163-16-16 0-.276.015-.633.046-1.07A1 1 0 0 1 4.044 3H7.58a.5.5 0 0 1 .498.45c.023.23.044.413.064.552A13.901 13.901 0 0 0 9.35 8.003c.095.2.033.439-.147.567l-2.158 1.542a13.047 13.047 0 0 0 6.844 6.844l1.54-2.154a.462.462 0 0 1 .573-.149 13.901 13.901 0 0 0 4 1.205c.139.02.322.042.55.064a.5.5 0 0 1 .449.498z" />
-						</svg>
-					</div>
-					<div className="contact__info__item--text">
-						<h3>
-							<a href="tel:+2347035846669">07035846669</a>
-						</h3>
-						<p>Mon to Fri 8am to 6pm</p>
-					</div>
-				</div>
-				<div className="contact__info__item">
-					<div className="contact__info__item--icon">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 24 24"
-							width={24}
-							height={24}
-						>
-							<path fill="none" d="M0 0h24v24H0z" />
-							<path d="M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm17 4.238l-7.928 7.1L4 7.216V19h16V7.238zM4.511 5l7.55 6.662L19.502 5H4.511z" />
-						</svg>
-					</div>
-					<div className="contact__info__item--text">
-						<h3>
-							<a href="mailto:enquiry@macgeeequipment.com">
-								enquiry@macgeeequipment.com
-							</a>
-						</h3>
-						<p>Send us your query anytime!</p>
-					</div>
+				<div>
+					<label htmlFor="contact-email" className="mb-1.5 block text-sm font-semibold text-[#0e132a]">
+						Email address
+					</label>
+					<input
+						id="contact-email"
+						type="email"
+						autoComplete="email"
+						{...form.register("email")}
+						disabled={isPending}
+						placeholder="you@company.com"
+						aria-invalid={!!errors.email}
+						aria-describedby={errors.email ? "contact-email-error" : undefined}
+						className={cn(fieldClass, errors.email && "border-red-400")}
+					/>
+					<FieldError id="contact-email-error" message={errors.email?.message} />
 				</div>
 			</div>
-		</div>
+			<div>
+				<label htmlFor="contact-message" className="mb-1.5 block text-sm font-semibold text-[#0e132a]">
+					What do you need?
+				</label>
+				<textarea
+					id="contact-message"
+					{...form.register("message")}
+					disabled={isPending}
+					rows={6}
+					placeholder="Tell us the machine or part, model, quantity and where it needs to go."
+					aria-invalid={!!errors.message}
+					aria-describedby={errors.message ? "contact-message-error" : undefined}
+					className={cn(fieldClass, "resize-y", errors.message && "border-red-400")}
+				/>
+				<FieldError id="contact-message-error" message={errors.message?.message} />
+			</div>
+			<button
+				disabled={isPending}
+				type="submit"
+				className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100 sm:w-auto"
+			>
+				{isPending ? (
+					<>
+						<Loader2 className="h-4 w-4 animate-spin" />
+						Sending
+					</>
+				) : (
+					<>
+						Send message
+						<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+					</>
+				)}
+			</button>
+		</form>
 	);
 };
 

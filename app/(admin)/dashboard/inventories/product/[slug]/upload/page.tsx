@@ -1,15 +1,14 @@
 import getCurrentUser from "@/actions/getCurrentUser";
-import { RoleType } from "@prisma/client";
+import { RoleType } from "@/db/enums";
 import { redirect } from "next/navigation";
-import { db } from "@/config/db.config";
 import { Metadata } from "next";
 import ProductUploadForm from "@/components/forms/product-upload-form";
 import fetchProductBySlug from "@/actions/fetchProductBySlug";
 
 interface ProductUploadPageProps {
-	params: {
+	params: Promise<{
 		slug: string;
-	};
+	}>;
 }
 
 export const metadata: Metadata = {
@@ -19,14 +18,15 @@ export const metadata: Metadata = {
 const ProductUploadPage = async ({ params }: ProductUploadPageProps) => {
 	const session = await getCurrentUser();
 
-	let slug = decodeURIComponent(params.slug);
+	const { slug: rawSlug } = await params;
+	let slug = decodeURIComponent(rawSlug);
 	const product = await fetchProductBySlug(slug);
 
 	if (!session) {
 		return redirect("/login");
 	}
 
-	if (!params.slug) {
+	if (!rawSlug) {
 		return redirect("/");
 	}
 

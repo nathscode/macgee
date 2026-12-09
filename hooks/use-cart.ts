@@ -1,5 +1,5 @@
 import { CartProduct } from "@/types";
-import { ProductType } from "@prisma/client";
+import { ProductType } from "@/db/enums";
 import { create } from "zustand";
 import { persist, createJSONStorage, PersistOptions } from "zustand/middleware";
 

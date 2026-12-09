@@ -24,7 +24,8 @@ function Gallery() {
 									alt="Happy customer bought 200AH heavy duty Cat OEM Batteries"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/9.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 50vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-1/2">
@@ -42,7 +43,8 @@ function Gallery() {
 											alt="CEO with the Governor of Delta state.His Excellence Sheriff Oborevwori"
 											className="block object-cover object-center w-full h-full rounded-lg"
 											src="/assets/images/clients/1.jpg"
-											layout="fill"
+											fill
+											sizes="(min-width: 640px) 24vw, 48vw"
 										/>
 									</div>
 									<div className="relative w-full sm:w-[48%] h-[350px] group">
@@ -58,7 +60,8 @@ function Gallery() {
 											alt="CEO with PAI industries international sales agent. Horacio  & Olatunbosun"
 											className="block object-cover object-center w-full h-full rounded-lg"
 											src="/assets/images/clients/6.jpg"
-											layout="fill"
+											fill
+											sizes="(min-width: 640px) 24vw, 48vw"
 										/>
 									</div>
 								</div>
@@ -77,7 +80,8 @@ function Gallery() {
 									alt="CEO with Enebezer , Ebenco global"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/2.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group">
@@ -92,7 +96,8 @@ function Gallery() {
 									alt="Macgee ceo with Mohammad ARI AIG zone 2 lagos"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/3.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group ">
@@ -108,7 +113,8 @@ function Gallery() {
 									alt="Macgee ceo with Bankole Olarenwaju, Commissioner of police Interpol Alagbon lagos"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/4.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group">
@@ -123,7 +129,8 @@ function Gallery() {
 									alt="Macgee ceo with Rainoil ceo, Gabriel Ogbechie"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/10.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group">
@@ -139,7 +146,8 @@ function Gallery() {
 									alt="PAI Agent"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/5.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 
@@ -155,7 +163,8 @@ function Gallery() {
 									alt="Celi & Marcelo from panegossi Brazil"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/7.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group">
@@ -171,7 +180,8 @@ function Gallery() {
 									alt="installation of water chillers at Transcorp power generation, Ughelli 2015"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/clients/8.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 							<div className="relative w-full sm:w-[24%] h-[350px] group">
@@ -186,7 +196,8 @@ function Gallery() {
 									alt="Ifeanyi Nwanchukwu CEO Ify Bros Constructions"
 									className="block object-cover object-center w-full h-full rounded-lg"
 									src="/assets/images/about/11.jpg"
-									layout="fill"
+									fill
+									sizes="(min-width: 640px) 24vw, 100vw"
 								/>
 							</div>
 						</div>

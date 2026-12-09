@@ -1,18 +1,21 @@
-import checkIsAdmin from "@/actions/checkIsAdmin";
+import { RoleType } from "@/db/enums";
 import getCurrentUser from "@/actions/getCurrentUser";
 import LeftSideBar from "@/components/layout/LeftSideBar";
 import TopBar from "@/components/layout/TopBar";
 import { redirect } from "next/navigation";
 
-const MainLayout = async ({ children }: { children: React.ReactNode }) => {
-	const isAdmin = await checkIsAdmin();
-	const isAuthenticated = await getCurrentUser();
+// The admin area is per-user (session cookie) and never cached. Let it block
+// on the auth check instead of prerendering a static shell for it.
+export const instant = false;
 
-	if (!isAuthenticated) {
+const MainLayout = async ({ children }: { children: React.ReactNode }) => {
+	const user = await getCurrentUser();
+
+	if (!user) {
 		return redirect("/login");
 	}
 
-	if (!isAdmin) {
+	if (user.role !== RoleType.ADMIN) {
 		return redirect("/");
 	}
 	return (

@@ -1,23 +1,23 @@
 "use server";
 import { db } from "@/config/db.config";
+import { quotes } from "@/db/schema";
 import { getLogger } from "@/lib/backend/logger";
 import { QuoteWithExtras } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { desc } from "drizzle-orm";
 const logger = getLogger();
 
 export async function getAllQuotes(): Promise<QuoteWithExtras[] | null> {
-	noStore();
 
 	try {
-		const quotes = await db.quote.findMany({
-			orderBy: { createdAt: "desc" },
-			include: {
+		const quoteList = await db.query.quotes.findMany({
+			orderBy: [desc(quotes.createdAt)],
+			with: {
 				product: true,
 			},
 		});
 
-		if (!quotes) return [];
-		const plainQuotes = JSON.parse(JSON.stringify(quotes));
+		if (!quoteList) return [];
+		const plainQuotes = JSON.parse(JSON.stringify(quoteList));
 		return plainQuotes;
 	} catch (error) {
 		logger.error("Database Error:", error);

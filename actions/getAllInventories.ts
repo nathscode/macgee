@@ -1,25 +1,25 @@
 "use server";
 import { db } from "@/config/db.config";
+import { inventoryLogs } from "@/db/schema";
 import { getLogger } from "@/lib/backend/logger";
 import { InventoryLogWithExtras } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { desc } from "drizzle-orm";
 const logger = getLogger();
 
 export async function getAllInventories(): Promise<
 	InventoryLogWithExtras[] | null
 > {
-	noStore();
 
 	try {
-		const inventories = await db.inventoryLog.findMany({
-			orderBy: { createdAt: "desc" },
-			include: {
+		const inventoryList = await db.query.inventoryLogs.findMany({
+			orderBy: [desc(inventoryLogs.createdAt)],
+			with: {
 				product: true,
 			},
 		});
 
-		if (!inventories) return [];
-		const plainInventories = JSON.parse(JSON.stringify(inventories));
+		if (!inventoryList) return [];
+		const plainInventories = JSON.parse(JSON.stringify(inventoryList));
 		return plainInventories;
 	} catch (error) {
 		logger.error("Database Error:", error);

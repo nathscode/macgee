@@ -8,7 +8,7 @@ import {
 import { sendEmail } from "@/lib/mail";
 import { site } from "@/lib/site";
 import { ContactSchema, ContactSchemaInfer } from "@/lib/validators/customer";
-import { render } from "@react-email/render";
+import { render } from "@react-email/components";
 import { NextResponse } from "next/server";
 const logger = getLogger();
 export async function POST(req: Request) {

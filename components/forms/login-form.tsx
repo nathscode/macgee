@@ -135,6 +135,7 @@ const LoginForm = (props: Props) => {
 						className="object-contain w-full h-full rounded-full"
 						src={"/assets/images/logo/macgee.jpeg" ?? placeholderImage}
 						alt={"food"}
+						sizes="(min-width: 640px) 80px, 50px"
 						fill
 					/>
 				</div>

@@ -1,13 +1,20 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import { db } from "@/config/db.config";
-import { CustomSession, CustomUser } from "@/types";
+import { users } from "@/db/schema";
+import { CustomSession } from "@/types";
+import { eq } from "drizzle-orm";
 import { getServerSession } from "next-auth";
+import { cache } from "react";
 
 export async function getSession() {
 	return await getServerSession(authOptions);
 }
 
-export default async function getCurrentUser() {
+/**
+ * Session user row. Wrapped in React cache() so layouts, pages and helpers
+ * like checkIsAdmin() share one session decode and one DB lookup per request.
+ */
+const getCurrentUser = cache(async function getCurrentUser() {
 	try {
 		const session: CustomSession | null = await getSession();
 
@@ -15,10 +22,8 @@ export default async function getCurrentUser() {
 			return null;
 		}
 
-		const currentUser: CustomUser | null = await db.user.findUnique({
-			where: {
-				email: session.user.email as string,
-			},
+		const currentUser = await db.query.users.findFirst({
+			where: eq(users.email, session.user.email as string),
 		});
 
 		if (!currentUser) {
@@ -29,4 +34,6 @@ export default async function getCurrentUser() {
 	} catch (error: any) {
 		return null;
 	}
-}
+});
+
+export default getCurrentUser;

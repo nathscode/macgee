@@ -38,7 +38,7 @@ import { useEffect, useState } from "react";
 import BackButton from "../common/back-button";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { compressImage, upscaleImageBrowser } from "@/lib/utils";
+import { compressImage } from "@/lib/utils";
 import { ImageIcon, XIcon } from "lucide-react";
 import { Label } from "../ui/label";
 import Image from "next/image";
@@ -182,17 +182,13 @@ const PartForm = ({ product }: Props) => {
 		formData.append("minimumStock", values.minimumStock.toString());
 		formData.append("description", values.description!);
 
-		const maxSize = 2 * 1024 * 1024;
-		const minSize = 100 * 1024;
+		const maxSize = 1024 * 1024; // 1MB
 
 		const processedImages = await Promise.all(
 			images.map(async (image) => {
 				let file = image.file;
-				if (file.size < minSize && typeof window !== "undefined") {
-					file = await upscaleImageBrowser(file);
-				}
-				// Compress large images
-				else if (file.size > maxSize) {
+				// Shrink large photos before upload; the server finishes the job.
+				if (file.size > maxSize) {
 					file = (await compressImage(file)) as File;
 				}
 

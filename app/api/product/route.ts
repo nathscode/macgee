@@ -1,5 +1,7 @@
 import getCurrentUser from "@/actions/getCurrentUser";
 import { db } from "@/config/db.config";
+import { products, users } from "@/db/schema";
+import { ProductType } from "@/db/enums";
 import { SKUGenerator } from "@/config/sku";
 import { CustomError } from "@/lib/backend/errors";
 import {
@@ -8,7 +10,8 @@ import {
 } from "@/lib/backend/utils";
 import { ProductSchema, ProductSchemaInfer } from "@/lib/validators/product";
 import { ApiResponse } from "@/types";
-import { ProductType } from "@prisma/client";
+import { invalidateProducts, queryProducts } from "@/lib/data/products";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import slugify from "slugify";
 import { ZodError } from "zod";
@@ -30,60 +33,15 @@ export async function GET(request: Request) {
 			);
 		}
 
-		const skip = (page - 1) * limit;
-		const whereConditions: any = {
-			isActive: true,
-		};
-
-		// Add search condition if searchKey exists
-		if (searchKey) {
-			whereConditions.OR = [
-				{ name: { contains: searchKey, mode: "insensitive" } },
-				{ description: { contains: searchKey, mode: "insensitive" } },
-				{ category: { contains: searchKey, mode: "insensitive" } },
-			];
-		}
-
-		// Add product type filter if exists
-		if (productType) {
-			whereConditions.productType = productType;
-		}
-
-		// Add category filter if exists
-		if (category) {
-			whereConditions.category = category;
-		}
-
-		// Get products with pagination and filters
-		const [productQueries, totalCount] = await Promise.all([
-			db.product.findMany({
-				where: whereConditions,
-				skip,
-				take: limit,
-				orderBy: { createdAt: "desc" },
-				include: {
-					medias: true,
-				},
-			}),
-			db.product.count({
-				where: whereConditions,
-			}),
-		]);
-
-		// Calculate total pages
-		const totalPages = Math.ceil(totalCount / limit);
-
-		return NextResponse.json({
-			products: productQueries,
-			pagination: {
-				currentPage: page,
-				totalPages,
-				totalItems: totalCount,
-				itemsPerPage: limit,
-				hasNextPage: page < totalPages,
-				hasPreviousPage: page > 1,
-			},
+		// Cached read, expired by invalidateProducts() on every product write.
+		const result = await queryProducts({
+			page,
+			limit,
+			q: searchKey,
+			type: productType,
+			category,
 		});
+		return NextResponse.json(result);
 	} catch (error) {
 		return handleError(error);
 	}
@@ -98,8 +56,8 @@ export async function POST(req: NextRequest) {
 		}
 
 		// 2. Authorization check
-		const user = await db.user.findFirst({
-			where: { email: session.email },
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, session.email as string),
 		});
 
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
@@ -133,8 +91,9 @@ export async function POST(req: NextRequest) {
 		const sku = await skuGenerator.generateSKU(productType);
 
 		// 7. Create product
-		const product = await db.product.create({
-			data: {
+		const [product] = await db
+			.insert(products)
+			.values({
 				userId: session.id!,
 				title: validatedData.data.title,
 				slug,
@@ -154,14 +113,19 @@ export async function POST(req: NextRequest) {
 				isBucket: validatedData.data.isBucket,
 				isExterior: validatedData.data.isExterior,
 				isRops: validatedData.data.isRops,
-			},
-		});
+			})
+			.returning();
+
+		if (!product) {
+			throw new CustomError("Error creating product", 500);
+		}
 
 		const response: ApiResponse = {
 			success: true,
 			payload: { slug: product.slug },
 		};
 
+		invalidateProducts();
 		return NextResponse.json(response);
 	} catch (error) {
 		return handleError(error);
@@ -177,8 +141,8 @@ export async function PATCH(req: NextRequest) {
 		}
 
 		// 2. Authorization check
-		const user = await db.user.findFirst({
-			where: { email: session.email },
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, session.email as string),
 		});
 
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
@@ -203,8 +167,8 @@ export async function PATCH(req: NextRequest) {
 		// 4. Process product type
 		const productType = determineProductType(validatedData.data.productType);
 		let newSlug: string = "";
-		const existingPropertyId = await db.product.findFirst({
-			where: { id: validatedData.data.idUpdate },
+		const existingPropertyId = await db.query.products.findFirst({
+			where: eq(products.id, validatedData.data.idUpdate!),
 		});
 		if (
 			existingPropertyId &&
@@ -214,8 +178,8 @@ export async function PATCH(req: NextRequest) {
 		} else {
 			let slug = slugify(validatedData?.data.title, { lower: true });
 
-			const existingProperty = await db.product.findFirst({
-				where: { slug },
+			const existingProperty = await db.query.products.findFirst({
+				where: eq(products.slug, slug),
 			});
 
 			if (existingProperty) {
@@ -225,9 +189,9 @@ export async function PATCH(req: NextRequest) {
 		}
 		if (validatedData.data.isUpdate) {
 			// 5. Update product
-			const updateProduct = await db.product.update({
-				where: { id: validatedData.data.idUpdate },
-				data: {
+			const [updateProduct] = await db
+				.update(products)
+				.set({
 					title: validatedData.data.title,
 					slug: newSlug,
 					description: validatedData.data.description,
@@ -245,14 +209,16 @@ export async function PATCH(req: NextRequest) {
 					isBucket: validatedData.data.isBucket,
 					isExterior: validatedData.data.isExterior,
 					isRops: validatedData.data.isRops,
-				},
-			});
+				})
+				.where(eq(products.id, validatedData.data.idUpdate!))
+				.returning();
 			if (!updateProduct) {
 				return handlerNativeResponse(
 					{ status: 400, message: "Error updating product" },
 					400
 				);
 			}
+			invalidateProducts();
 			return NextResponse.json(updateProduct.slug);
 		}
 	} catch (error) {
@@ -273,8 +239,9 @@ export function determineProductType(type?: string): ProductType {
 }
 
 export async function generateUniqueSlug(baseSlug: string): Promise<string> {
-	const existingProduct = await db.product.findFirst({
-		where: { slug: baseSlug },
+	const existingProduct = await db.query.products.findFirst({
+		where: eq(products.slug, baseSlug),
+		columns: { id: true },
 	});
 
 	if (!existingProduct) return baseSlug;

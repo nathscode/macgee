@@ -56,6 +56,7 @@ const PosProductListingCard = ({ product }: Props) => {
 						className="object-cover rounded"
 						width={48}
 						height={48}
+						unoptimized
 					/>
 				</div>
 				<div>

@@ -1,61 +1,76 @@
-import Image from "next/image";
+import Reveal from "@/components/motion/reveal";
+import SmartImage from "@/components/ui/smart-image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+
+const PHOTOS = [
+	{
+		src: "/assets/images/clients/9.jpg",
+		alt: "Macgee team with a client inspecting truck parts",
+		className: "col-span-2 aspect-[16/9]",
+		sizes: "(min-width: 1024px) 640px, 100vw",
+	},
+	{
+		src: "/assets/images/clients/1.jpg",
+		alt: "Macgee CEO with the current Governor of Delta State",
+		className: "aspect-[4/5]",
+		sizes: "(min-width: 1024px) 320px, 50vw",
+	},
+	{
+		src: "/assets/images/clients/6.jpg",
+		alt: "Macgee CEO with PIA partners",
+		className: "aspect-[4/5]",
+		sizes: "(min-width: 1024px) 320px, 50vw",
+	},
+];
 
 const Gallery = () => {
 	return (
-		<section className="works bg-[#161e46]">
-			<div className="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20">
-				<div className="flex flex-col items-center justify-center lg:flex-row">
-					<div className="mb-6 lg:mb-0 lg:w-2/5 lg:pr-5">
-						<h5 className="mb-6 text-4xl font-extrabold leading-none text-white">
-							Our Notable Partners and happy clients
-						</h5>
-						<p className="mb-6 text-[#b3bdbd] font-normal text-base leading-[20px] ">
-							At Macgee, our primary focus lies in delivering exceptional
-							quality and unmatched durability. With a view to fulfilling your
-							exacting demands, we have partnered with renowned brands.
+		<section
+			aria-labelledby="gallery-heading"
+			className="bg-[#0e132a] py-20 sm:py-28"
+		>
+			<div className="content-wrapper">
+				<div className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+					<div>
+						<h2
+							id="gallery-heading"
+							className="m-0 text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl"
+						>
+							Our notable partners and happy clients
+						</h2>
+						<p className="m-0 mt-5 max-w-md text-base font-normal leading-7 text-[#b9c0d9]">
+							A few moments with the partners and clients we work with, from
+							handovers in the yard to meetings across the table.
 						</p>
-						<div className="block mt-4">
-							<Link
-								href="/gallery"
-								className="px-3 py-2 text-sm uppercase transition border rounded-md border-slate-300 text-slate-300 hover:bg-brand hover:border-brand hover:text-white"
-							>
-								Visit Gallery
-							</Link>
-						</div>
+						<Link
+							href="/gallery"
+							className="group mt-8 inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-brand hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+						>
+							Visit the gallery
+							<ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+						</Link>
 					</div>
-					<div className="w-full lg:w-3/5">
-						<div className="container px-5 py-2 mx-auto lg:px-32">
-							<div className="flex flex-col flex-wrap justify-center">
-								<div className="relative w-full h-[250px] p-1 md:p-2">
-									<Image
-										alt="happy customer from macgee"
-										className="block object-cover object-center w-full h-full rounded-lg"
-										src="/assets/images/clients/9.jpg"
-										fill
-									/>
-								</div>
-							</div>
-							<div className="flex flex-wrap justify-center gap-2 mt-4 sm:gap-4">
-								<div className="relative w-[48%] h-[250px] p-1 md:p-2">
-									<Image
-										alt="Macgee ceo with current Governor of Delta state"
-										className="block object-cover object-center w-full h-full rounded-lg"
-										src="/assets/images/clients/1.jpg"
-										fill
-									/>
-								</div>
-								<div className="relative w-[48%] h-[250px] p-1 md:p-2">
-									<Image
-										alt="Macgee ceo with PIA partners"
-										className="block object-cover object-center w-full h-full rounded-lg"
-										src="/assets/images/clients/6.jpg"
-										fill
-									/>
-								</div>
-							</div>
-						</div>
+
+					<div className="grid grid-cols-2 gap-3 sm:gap-4">
+						{PHOTOS.map((photo, index) => (
+							<Reveal
+								key={photo.src}
+								delay={index * 110}
+								className={photo.className.includes("col-span-2") ? "col-span-2" : undefined}
+							>
+							<SmartImage
+								key={photo.src}
+								src={photo.src}
+								alt={photo.alt}
+								fill
+								tone="dark"
+								sizes={photo.sizes}
+								wrapperClassName={`${photo.className} w-full rounded-2xl`}
+								className="object-cover hover:scale-[1.03]"
+							/>
+							</Reveal>
+						))}
 					</div>
 				</div>
 			</div>

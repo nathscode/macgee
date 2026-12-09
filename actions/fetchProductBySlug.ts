@@ -1,19 +1,19 @@
 "use server";
 import { db } from "@/config/db.config";
+import { products } from "@/db/schema";
 import { ProductWithExtras } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { eq } from "drizzle-orm";
 
 export default async function fetchProductBySlug(
 	slug: string
 ): Promise<ProductWithExtras | null> {
-	noStore();
 	if (!slug) {
 		return null;
 	}
 	try {
-		const product = await db.product.findUnique({
-			where: { slug },
-			include: {
+		const product = await db.query.products.findFirst({
+			where: eq(products.slug, slug),
+			with: {
 				user: true,
 				medias: true,
 			},

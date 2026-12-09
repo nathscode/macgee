@@ -2,14 +2,14 @@ import fetchProductBySlug from "@/actions/fetchProductBySlug";
 import getCurrentUser from "@/actions/getCurrentUser";
 import NotFound from "@/app/not-found";
 import ProductForm from "@/components/forms/product-form";
-import { RoleType } from "@prisma/client";
+import { RoleType } from "@/db/enums";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 interface ProductUploadPageProps {
-	params: {
+	params: Promise<{
 		slug: string;
-	};
+	}>;
 }
 export const metadata: Metadata = {
 	title: "Edit Product",
@@ -21,10 +21,12 @@ const ProductEditPage = async ({ params }: ProductUploadPageProps) => {
 		return redirect("/login");
 	}
 
-	if (!params.slug) {
+	const { slug: rawSlug } = await params;
+
+	if (!rawSlug) {
 		return redirect("/");
 	}
-	let slug = decodeURIComponent(params.slug);
+	let slug = decodeURIComponent(rawSlug);
 	const existingProduct = await fetchProductBySlug(slug);
 
 	if (!existingProduct) return <NotFound />;

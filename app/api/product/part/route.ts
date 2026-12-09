@@ -1,11 +1,18 @@
+import { invalidateProducts } from "@/lib/data/products";
 import getCurrentUser from "@/actions/getCurrentUser";
 import { newS3 } from "@/actions/getS3Client";
 import { db } from "@/config/db.config";
+import { medias, products, users } from "@/db/schema";
 import { SKUGenerator } from "@/config/sku";
 import { CustomError } from "@/lib/backend/errors";
 import { getLogger } from "@/lib/backend/logger";
 import { getRandomNumber, handlerNativeResponse } from "@/lib/backend/utils";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
+import {
+	IMMUTABLE_CACHE_CONTROL,
+	optimizeImage,
+} from "@/lib/backend/image";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import slugify from "slugify";
 import {
@@ -25,8 +32,8 @@ export async function POST(req: NextRequest) {
 		}
 
 		// 2. Authorization check
-		const user = await db.user.findFirst({
-			where: { email: session.email },
+		const user = await db.query.users.findFirst({
+			where: eq(users.email, session.email as string),
 		});
 
 		if (!user || (user.role !== "ADMIN" && user.role !== "MANAGER")) {
@@ -68,9 +75,10 @@ export async function POST(req: NextRequest) {
 		const sku = await skuGenerator.generateSKU(productTyped);
 
 		// 7. Create product
-		const result = await db.$transaction(async (tx) => {
-			const newProduct = await db.product.create({
-				data: {
+		const result = await db.transaction(async (tx) => {
+			const [newProduct] = await tx
+				.insert(products)
+				.values({
 					userId: session.id!,
 					title: title,
 					slug,
@@ -82,20 +90,31 @@ export async function POST(req: NextRequest) {
 					manufacturer: manufacturer,
 					condition: condition,
 					price: price,
-				},
-			});
+				})
+				.returning();
+
+			if (!newProduct) {
+				throw new CustomError("Error creating product", 500);
+			}
+
 			const uploadedImages = await Promise.all(
 				images.map(async (image) => {
 					const buffer = Buffer.from(await image.arrayBuffer());
+					// Resize to 1600px max and re-encode as WebP before storing.
+					const optimized = await optimizeImage(
+						buffer,
+						image.type,
+						image.name,
+					);
 					const uniqueName = `${Date.now()}_${getRandomNumber(1, 999999)}`;
-					const imgExt = image.name.split(".").pop();
-					const filename = `${uniqueName}.${imgExt}`;
+					const filename = `${uniqueName}.${optimized.ext}`;
 
 					const fileParams = {
 						Bucket,
 						Key: `uploads/${filename}`,
-						Body: buffer,
-						ContentType: image.type,
+						Body: optimized.body,
+						ContentType: optimized.contentType,
+						CacheControl: IMMUTABLE_CACHE_CONTROL,
 					};
 					await newS3.send(new PutObjectCommand(fileParams));
 
@@ -107,14 +126,15 @@ export async function POST(req: NextRequest) {
 			);
 
 			if (uploadedImages.length > 0) {
-				await tx.media.createMany({
-					data: uploadedImages,
-					skipDuplicates: true,
-				});
+				await tx
+					.insert(medias)
+					.values(uploadedImages)
+					.onConflictDoNothing();
 			}
 			return newProduct;
 		});
 
+		invalidateProducts();
 		return NextResponse.json({ status: "success", slug: result.slug });
 	} catch (error) {
 		return handleError(error);

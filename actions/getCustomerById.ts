@@ -1,18 +1,18 @@
 "use server";
 import { db } from "@/config/db.config";
+import { customers } from "@/db/schema";
 import { SafeCustomer } from "@/types";
-import { unstable_noStore as noStore } from "next/cache";
+import { eq } from "drizzle-orm";
 
 export default async function getCustomerById(
 	id: string
 ): Promise<SafeCustomer | null> {
-	noStore();
 	if (!id) {
 		return null;
 	}
 	try {
-		const customer = await db.customer.findUnique({
-			where: { id },
+		const customer = await db.query.customers.findFirst({
+			where: eq(customers.id, id),
 		});
 
 		if (!customer) {
